@@ -1,0 +1,127 @@
+.legal-page {
+  min-height: 100vh;
+  background: #030712;
+  color: #edf3ff;
+  padding: 0 clamp(18px, 4.5vw, 68px) 52px;
+}
+
+.legal-main {
+  max-width: 980px;
+  margin: 0 auto;
+  padding-top: 48px;
+}
+
+.legal-header {
+  margin-bottom: 22px;
+}
+
+.legal-kicker {
+  margin: 0;
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: #a7beff;
+  font-weight: 600;
+}
+
+.legal-header h1 {
+  margin: 12px 0 10px;
+  font-size: clamp(2rem, 5vw, 3.1rem);
+  letter-spacing: -0.03em;
+}
+
+.legal-header p {
+  margin: 0;
+  color: #becadd;
+  line-height: 1.8;
+  max-width: 760px;
+}
+
+.legal-tabs {
+  display: inline-flex;
+  gap: 8px;
+  padding: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.13);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.legal-tab-btn {
+  border: 1px solid transparent;
+  border-radius: 10px;
+  padding: 9px 12px;
+  background: transparent;
+  color: #c5d2e8;
+  font: inherit;
+  font-size: 0.92rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.22s ease, background-color 0.22s ease, color 0.22s ease;
+}
+
+.legal-tab-btn:hover {
+  border-color: rgba(59, 130, 246, 0.5);
+  color: #e7f0ff;
+}
+
+.legal-tab-btn-active {
+  border-color: rgba(222, 255, 154, 0.45);
+  background: rgba(222, 255, 154, 0.12);
+  color: #ecf7c9;
+}
+
+.legal-content {
+  margin-top: 18px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.04);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  padding: clamp(18px, 3vw, 30px);
+}
+
+.legal-content h2 {
+  margin: 0 0 14px;
+  font-size: clamp(1.25rem, 3vw, 1.7rem);
+  letter-spacing: -0.02em;
+}
+
+.legal-sections {
+  display: grid;
+  gap: 12px;
+}
+
+.legal-section-card {
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.02);
+  padding: 14px;
+}
+
+.legal-section-card h3 {
+  margin: 0 0 8px;
+  font-size: 1rem;
+  color: #ebf3ff;
+}
+
+.legal-section-card p {
+  margin: 0;
+  color: #b9c7da;
+  line-height: 1.76;
+}
+
+@media (max-width: 760px) {
+  .legal-page {
+    padding-inline: 16px;
+  }
+
+  .legal-main {
+    padding-top: 34px;
+  }
+
+  .legal-tabs {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+}

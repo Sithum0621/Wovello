@@ -1,0 +1,243 @@
+.company-page {
+  position: relative;
+  min-height: 100vh;
+  padding: 0 clamp(18px, 4.5vw, 68px) 52px;
+  background: #030712;
+  color: #edf3ff;
+  overflow: hidden;
+}
+
+.company-mesh {
+  position: absolute;
+  border-radius: 999px;
+  filter: blur(90px);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.company-mesh-blue {
+  width: min(36vw, 520px);
+  height: min(36vw, 520px);
+  top: -120px;
+  left: -80px;
+  background: rgba(59, 130, 246, 0.4);
+}
+
+.company-mesh-lime {
+  width: min(28vw, 400px);
+  height: min(28vw, 400px);
+  top: 360px;
+  right: -90px;
+  background: rgba(222, 255, 154, 0.2);
+}
+
+.company-section {
+  max-width: 1120px;
+  margin: 0 auto;
+  position: relative;
+  z-index: 1;
+  scroll-margin-top: 88px;
+}
+
+.company-about {
+  margin-top: 62px;
+}
+
+.glass-company {
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: linear-gradient(
+    140deg,
+    rgba(255, 255, 255, 0.1),
+    rgba(255, 255, 255, 0.03) 42%,
+    rgba(255, 255, 255, 0.05)
+  );
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-radius: 22px;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.15),
+    0 24px 90px rgba(4, 9, 20, 0.46);
+}
+
+.company-intro {
+  padding: clamp(20px, 3vw, 34px);
+}
+
+.company-kicker {
+  margin: 0;
+  color: #a6beff;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.company-intro h1 {
+  margin: 12px 0 10px;
+  font-size: clamp(2.2rem, 5vw, 3.8rem);
+  letter-spacing: -0.03em;
+}
+
+.company-intro p {
+  margin: 0;
+  color: #bdc9dc;
+  line-height: 1.85;
+  max-width: 760px;
+}
+
+.company-about-grid {
+  margin-top: 16px;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 14px;
+}
+
+.company-card {
+  padding: 18px;
+}
+
+.company-card h3 {
+  margin: 0 0 8px;
+}
+
+.company-card p {
+  margin: 0;
+  color: #b8c6da;
+  line-height: 1.72;
+}
+
+.company-visual-card {
+  position: relative;
+  overflow: hidden;
+}
+
+.company-visual-orb {
+  width: 78px;
+  height: 78px;
+  border-radius: 50%;
+  margin: 8px 0 12px;
+  background: radial-gradient(circle at 30% 30%, rgba(222, 255, 154, 0.9), rgba(59, 130, 246, 0.5));
+  box-shadow: 0 12px 34px rgba(59, 130, 246, 0.3);
+}
+
+.company-contact {
+  margin-top: 54px;
+}
+
+.company-contact-wrap {
+  padding: clamp(20px, 3vw, 34px);
+}
+
+.company-contact-wrap h2,
+.company-legal-wrap h2 {
+  margin: 0 0 8px;
+  font-size: clamp(1.4rem, 3vw, 2rem);
+  letter-spacing: -0.02em;
+}
+
+.company-contact-wrap > p {
+  margin: 0;
+  color: #bcc8db;
+}
+
+.company-contact-form {
+  margin-top: 16px;
+  display: grid;
+  gap: 10px;
+  max-width: 720px;
+}
+
+.company-contact-form label {
+  font-size: 0.9rem;
+  color: #d4e2f8;
+  font-weight: 600;
+}
+
+.company-contact-form input,
+.company-contact-form textarea {
+  width: 100%;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 12px;
+  padding: 10px 12px;
+  font: inherit;
+  color: #eef4ff;
+  background: rgba(7, 13, 24, 0.82);
+  outline: none;
+}
+
+.company-contact-form textarea {
+  min-height: 130px;
+  resize: vertical;
+}
+
+.company-contact-form button {
+  width: fit-content;
+  border: 1px solid rgba(222, 255, 154, 0.4);
+  border-radius: 12px;
+  padding: 10px 14px;
+  background: rgba(222, 255, 154, 0.14);
+  color: #eaf6ca;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.company-contact-form button:hover {
+  transform: translateY(-1px);
+}
+
+.company-contact-form button:disabled {
+  cursor: not-allowed;
+  opacity: 0.7;
+  transform: none;
+}
+
+.company-form-feedback {
+  margin: 2px 0 0;
+  font-size: 0.92rem;
+  line-height: 1.6;
+}
+
+.company-form-feedback-success {
+  color: #deff9a;
+}
+
+.company-form-feedback-error {
+  color: #f8a9b8;
+}
+
+.company-legal {
+  margin-top: 54px;
+}
+
+.company-legal-wrap {
+  padding: clamp(18px, 2.8vw, 30px);
+}
+
+.company-legal-content {
+  font-size: 0.92rem;
+  line-height: 1.8;
+  color: #b7c5d8;
+}
+
+.company-legal-content h3 {
+  margin: 16px 0 8px;
+  font-size: 0.98rem;
+  color: #dbe9ff;
+}
+
+.company-legal-content p {
+  margin: 0 0 10px;
+}
+
+@media (max-width: 760px) {
+  .company-page {
+    padding-inline: 16px;
+    padding-bottom: 42px;
+  }
+
+  .company-about {
+    margin-top: 44px;
+  }
+}

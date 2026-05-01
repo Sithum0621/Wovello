@@ -1,0 +1,240 @@
+.subpage {
+  width: 100%;
+  min-height: 100vh;
+  padding: 0 clamp(18px, 4vw, 54px) 34px;
+  color: #eaf2ff;
+  background:
+    radial-gradient(circle at 13% 10%, rgba(77, 150, 255, 0.26), transparent 34%),
+    radial-gradient(circle at 86% 20%, rgba(51, 226, 181, 0.18), transparent 30%),
+    linear-gradient(148deg, #070d16 0%, #0b1421 48%, #09101c 100%);
+}
+
+.subpage-main {
+  max-width: 1220px;
+  margin: 54px auto 0;
+}
+
+.subpage-heading {
+  max-width: 760px;
+  margin-bottom: 28px;
+}
+
+.subpage-kicker {
+  margin: 0;
+  color: #67cfb0;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  font-size: 0.8rem;
+}
+
+.subpage-heading h1 {
+  margin: 10px 0;
+  font-size: clamp(2rem, 5vw, 3.2rem);
+  line-height: 1.1;
+}
+
+.subpage-heading p {
+  margin: 0;
+  color: #a8bddc;
+  line-height: 1.65;
+}
+
+.subpage-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.subpage-card {
+  position: relative;
+  overflow: hidden;
+  min-height: 240px;
+  border-radius: 16px;
+  border: 1px solid rgba(121, 175, 255, 0.24);
+  background: rgba(9, 17, 29, 0.82);
+  transition:
+    transform 0.3s ease,
+    border-color 0.3s ease,
+    box-shadow 0.3s ease;
+}
+
+.subpage-card-media {
+  position: absolute;
+  inset: 0;
+}
+
+.subpage-card-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.55s ease;
+}
+
+.subpage-card-overlay {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(to top, rgba(2, 8, 20, 0.9) 12%, rgba(2, 8, 20, 0.6) 52%, rgba(2, 8, 20, 0.45) 100%),
+    linear-gradient(to right, rgba(5, 11, 24, 0.58), rgba(5, 11, 24, 0.32));
+}
+
+.subpage-card-content {
+  position: relative;
+  z-index: 1;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 16px;
+}
+
+.subpage-card:hover {
+  transform: translateY(-4px);
+  border-color: rgba(90, 214, 255, 0.45);
+  box-shadow:
+    0 0 0 1px rgba(56, 189, 248, 0.22),
+    0 16px 34px rgba(6, 28, 46, 0.45);
+}
+
+.subpage-card:hover .subpage-card-media img {
+  transform: scale(1.05);
+}
+
+.subpage-card h3 {
+  margin: 0 0 8px;
+  color: #f0f6ff;
+  font-size: 1.05rem;
+  line-height: 1.35;
+}
+
+.subpage-card p {
+  margin: 0;
+  color: #d2def2;
+  line-height: 1.6;
+  font-size: 0.92rem;
+}
+
+.subpage-feedback-error {
+  margin: 0 0 14px;
+  color: #fca5a5;
+}
+
+.subpage-feedback-muted {
+  margin: 0 0 14px;
+  color: #9eb3d1;
+}
+
+.blog-list {
+  display: grid;
+  gap: 18px;
+}
+
+.blog-post-card {
+  border-radius: 16px;
+  border: 1px solid rgba(121, 175, 255, 0.24);
+  background: rgba(15, 24, 37, 0.78);
+  padding: 18px;
+  display: grid;
+  gap: 12px;
+}
+
+.blog-post-card h2 {
+  margin: 0;
+  color: #e9f2ff;
+  font-size: clamp(1.25rem, 3vw, 1.7rem);
+}
+
+.blog-post-image {
+  width: 100%;
+  border-radius: 12px;
+  border: 1px solid rgba(121, 175, 255, 0.22);
+  object-fit: cover;
+  max-height: 380px;
+}
+
+.blog-post-card p {
+  margin: 0;
+  color: #b5c7e1;
+  line-height: 1.75;
+}
+
+.contact-layout {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+.contact-form-card,
+.contact-info-card,
+.map-card {
+  border-radius: 16px;
+  border: 1px solid rgba(121, 175, 255, 0.24);
+  background: rgba(15, 24, 37, 0.78);
+  padding: 17px;
+}
+
+.contact-form {
+  display: grid;
+  gap: 10px;
+}
+
+.contact-form label {
+  font-size: 0.9rem;
+  color: #ccdcf5;
+  font-weight: 600;
+}
+
+.contact-form input,
+.contact-form textarea {
+  width: 100%;
+  border: 1px solid rgba(130, 174, 255, 0.25);
+  border-radius: 12px;
+  padding: 10px 12px;
+  font: inherit;
+  color: #edf4ff;
+  background: rgba(8, 14, 24, 0.84);
+  outline: none;
+}
+
+.contact-form textarea {
+  resize: vertical;
+  min-height: 120px;
+}
+
+.contact-form button {
+  border: 0;
+  border-radius: 12px;
+  padding: 11px 13px;
+  color: #f4f8ff;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  background: linear-gradient(120deg, #67a8ff 0%, #4f85f2 100%);
+}
+
+.map-placeholder {
+  margin-top: 14px;
+  min-height: 190px;
+  border-radius: 12px;
+  border: 1px dashed rgba(111, 240, 198, 0.4);
+  display: grid;
+  place-items: center;
+  color: #86d9be;
+  background: rgba(12, 30, 35, 0.45);
+}
+
+@media (max-width: 860px) {
+  .subpage-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .contact-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 620px) {
+  .subpage-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
