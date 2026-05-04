@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom'
+import wovelloLogo from '../assets/wovello-logo.png'
 import './Footer.css'
 
 function Footer() {
@@ -6,7 +7,10 @@ function Footer() {
     <footer className="site-footer" id="contact">
       <div className="site-footer-main">
         <div className="site-footer-branding">
-          <p className="site-footer-logo">WOVELLO</p>
+          <div className="site-footer-brand-lockup">
+            <img src={wovelloLogo} alt="" className="site-footer-logo-mark" width={44} height={44} decoding="async" />
+            <p className="site-footer-logo">WOVELLO</p>
+          </div>
           <p>Premium software engineering for bold digital companies.</p>
         </div>
 

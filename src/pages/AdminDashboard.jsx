@@ -3,6 +3,7 @@ import supabase from '../supabaseClient'
 import AdminProjectsPanel from '../components/AdminProjectsPanel'
 import AdminCategoriesPanel from '../components/AdminCategoriesPanel'
 import AdminBlogsPanel from '../components/AdminBlogsPanel'
+import wovelloLogo from '../assets/wovello-logo.png'
 
 function AdminDashboard({ userEmail, onSignOut }) {
   const [activeSection, setActiveSection] = useState('dashboard')
@@ -169,9 +170,14 @@ Software Engineering Team`,
       <aside className="dashboard-sidebar">
         <div className="dashboard-sidebar-top">
           <div className="dashboard-brand-wrap">
-            <span className="dashboard-brand-mark" aria-hidden="true">
-              W
-            </span>
+            <img
+              src={wovelloLogo}
+              alt=""
+              className="dashboard-brand-mark"
+              width={36}
+              height={36}
+              decoding="async"
+            />
             <div>
               <p className="dashboard-brand">Wovello</p>
               <p className="dashboard-subbrand">Software Company</p>

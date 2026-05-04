@@ -110,19 +110,10 @@ body {
 }
 
 .dashboard-brand-mark {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
+  display: block;
   width: 36px;
   height: 36px;
-  border-radius: 12px;
-  font-family: 'Inter', 'Segoe UI', Roboto, Arial, sans-serif;
-  font-weight: 800;
-  font-size: 1.05rem;
-  letter-spacing: -0.02em;
-  color: #fff;
-  background: linear-gradient(140deg, #6366f1 0%, #a855f7 100%);
-  box-shadow: 0 8px 18px rgba(99, 102, 241, 0.28);
+  object-fit: contain;
 }
 
 .dashboard-sidebar-footer {

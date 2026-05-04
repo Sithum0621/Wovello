@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import Navbar from '../components/Navbar'
 import Footer from '../components/Footer'
 import { fetchBlogs } from '../lib/blogQueries'
+import { sanitizeBlogHtml } from '../lib/sanitizeBlogHtml'
 import './SubPages.css'
 
 function Blog() {
@@ -53,26 +54,35 @@ function Blog() {
           {blogs.map((blog) => (
             <article className="blog-post-card" key={blog.id}>
               <h2>{blog.title}</h2>
-              {blog.image_url_1 ? (
-                <img
-                  src={blog.image_url_1}
-                  alt={`${blog.title} section one`}
-                  loading="lazy"
-                  decoding="async"
-                  className="blog-post-image"
+              {blog.body_html?.trim() ? (
+                <div
+                  className="blog-rich-body"
+                  dangerouslySetInnerHTML={{ __html: sanitizeBlogHtml(blog.body_html) }}
                 />
-              ) : null}
-              <p>{blog.description_1 ?? ''}</p>
-              {blog.image_url_2 ? (
-                <img
-                  src={blog.image_url_2}
-                  alt={`${blog.title} section two`}
-                  loading="lazy"
-                  decoding="async"
-                  className="blog-post-image"
-                />
-              ) : null}
-              <p>{blog.description_2 ?? ''}</p>
+              ) : (
+                <>
+                  {blog.image_url_1 ? (
+                    <img
+                      src={blog.image_url_1}
+                      alt={`${blog.title} section one`}
+                      loading="lazy"
+                      decoding="async"
+                      className="blog-post-image"
+                    />
+                  ) : null}
+                  <p>{blog.description_1 ?? ''}</p>
+                  {blog.image_url_2 ? (
+                    <img
+                      src={blog.image_url_2}
+                      alt={`${blog.title} section two`}
+                      loading="lazy"
+                      decoding="async"
+                      className="blog-post-image"
+                    />
+                  ) : null}
+                  <p>{blog.description_2 ?? ''}</p>
+                </>
+              )}
             </article>
           ))}
         </div>

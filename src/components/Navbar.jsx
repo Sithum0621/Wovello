@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, NavLink } from 'react-router-dom'
+import wovelloLogo from '../assets/wovello-logo.png'
 import './Navbar.css'
 
 function Navbar() {
@@ -18,8 +19,9 @@ function Navbar() {
   return (
     <header className={`site-navbar ${scrolled ? 'site-navbar-solid' : ''}`}>
       <div className="site-navbar-inner">
-        <Link to="/" className="site-navbar-logo">
-          WOVELLO
+        <Link to="/" className="site-navbar-logo" aria-label="Wovello home">
+          <img src={wovelloLogo} alt="" className="site-navbar-logo-mark" width={40} height={40} decoding="async" />
+          <span className="site-navbar-logo-text">WOVELLO</span>
         </Link>
         <nav className="site-navbar-links" aria-label="Primary navigation">
           <NavLink to="/" end>

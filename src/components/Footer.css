@@ -11,8 +11,22 @@
   gap: 20px;
 }
 
+.site-footer-brand-lockup {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.site-footer-logo-mark {
+  width: 44px;
+  height: 44px;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
 .site-footer-logo {
-  margin: 0 0 10px;
+  margin: 0;
   font-size: 0.83rem;
   font-weight: 700;
   letter-spacing: 0.24em;

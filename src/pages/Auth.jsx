@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { AnimatePresence, motion } from 'framer-motion'
 import supabase from '../supabaseClient.js'
 import { setAdminVerifiedSession } from '../auth/adminSession'
@@ -8,6 +9,7 @@ const RESEND_WAIT_SECONDS = 15
 const AUTHORIZED_ADMIN_EMAIL = 'sithumpriyashan12@gmail.com'
 
 function Auth() {
+  const navigate = useNavigate()
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [loading, setLoading] = useState(false)
@@ -18,7 +20,6 @@ function Auth() {
   const [countdown, setCountdown] = useState(0)
   const [otpInfo, setOtpInfo] = useState('')
   const otpReceiverEmail = 'sithumpriyashan12@gmail.com'
-  const appOrigin = (import.meta.env.VITE_APP_ORIGIN ?? window.location.origin).trim()
 
   const canResend = useMemo(() => countdown === 0 && step === 'otp' && !loading, [countdown, step, loading])
 
@@ -140,7 +141,7 @@ function Auth() {
 
       setAdminVerifiedSession()
       setLoading(false)
-      window.location.assign(new URL('/admin', appOrigin).toString())
+      navigate('/admin', { replace: true })
     } catch (submissionError) {
       setError(submissionError?.message || 'Something went wrong. Please try again.')
       setLoading(false)

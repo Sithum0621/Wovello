@@ -1,15 +1,12 @@
 import { useCallback, useEffect, useState } from 'react'
 import supabase from '../supabaseClient'
 import { fetchBlogs } from '../lib/blogQueries'
-import { uploadBlogImage } from '../lib/storageBlogs'
-import ProjectImageUpload from './ProjectImageUpload'
+import { legacyBlogToHtml, richHtmlIsEmpty } from '../lib/blogRichHtml'
+import BlogRichEditor from './BlogRichEditor'
 
 const emptyForm = {
   title: '',
-  imageUrl1: '',
-  description1: '',
-  imageUrl2: '',
-  description2: '',
+  bodyHtml: '',
 }
 
 function AdminBlogsPanel() {
@@ -53,10 +50,7 @@ function AdminBlogsPanel() {
     setEditingId(row.id)
     setForm({
       title: row.title ?? '',
-      imageUrl1: row.image_url_1 ?? '',
-      description1: row.description_1 ?? '',
-      imageUrl2: row.image_url_2 ?? '',
-      description2: row.description_2 ?? '',
+      bodyHtml: row.body_html?.trim() ? row.body_html : legacyBlogToHtml(row),
     })
     setError('')
     setSuccess('')
@@ -73,17 +67,14 @@ function AdminBlogsPanel() {
     event.preventDefault()
     const payload = {
       title: form.title.trim(),
-      image_url_1: form.imageUrl1.trim() || null,
-      description_1: form.description1.trim() || null,
-      image_url_2: form.imageUrl2.trim() || null,
-      description_2: form.description2.trim() || null,
+      body_html: form.bodyHtml.trim() || null,
     }
     if (!payload.title) {
       setError('Please enter a blog title.')
       return
     }
-    if (!payload.image_url_1 || !payload.description_1 || !payload.image_url_2 || !payload.description_2) {
-      setError('Please provide both images and both descriptions.')
+    if (richHtmlIsEmpty(form.bodyHtml)) {
+      setError('Please write article content in the editor.')
       return
     }
 
@@ -159,50 +150,12 @@ function AdminBlogsPanel() {
               </div>
 
               <div className="dashboard-field dashboard-field-span-2">
-                <label htmlFor="blog-image-1">Image 1 *</label>
-                <ProjectImageUpload
-                  inputId="blog-image-1"
-                  value={form.imageUrl1}
-                  onChange={(url) => setField('imageUrl1', url)}
+                <label htmlFor="blog-rich-editor">Article *</label>
+                <BlogRichEditor
+                  key={editingId ?? 'new'}
+                  value={form.bodyHtml}
+                  onChange={(html) => setField('bodyHtml', html)}
                   disabled={submitting}
-                  uploadFile={uploadBlogImage}
-                  label="blog image 1"
-                />
-              </div>
-
-              <div className="dashboard-field dashboard-field-span-2">
-                <label htmlFor="blog-description-1">Description 1 *</label>
-                <textarea
-                  id="blog-description-1"
-                  rows={4}
-                  value={form.description1}
-                  onChange={(ev) => setField('description1', ev.target.value)}
-                  placeholder="First description block"
-                  required
-                />
-              </div>
-
-              <div className="dashboard-field dashboard-field-span-2">
-                <label htmlFor="blog-image-2">Image 2 *</label>
-                <ProjectImageUpload
-                  inputId="blog-image-2"
-                  value={form.imageUrl2}
-                  onChange={(url) => setField('imageUrl2', url)}
-                  disabled={submitting}
-                  uploadFile={uploadBlogImage}
-                  label="blog image 2"
-                />
-              </div>
-
-              <div className="dashboard-field dashboard-field-span-2">
-                <label htmlFor="blog-description-2">Description 2 *</label>
-                <textarea
-                  id="blog-description-2"
-                  rows={4}
-                  value={form.description2}
-                  onChange={(ev) => setField('description2', ev.target.value)}
-                  placeholder="Second description block"
-                  required
                 />
               </div>
 
@@ -267,4 +220,3 @@ function AdminBlogsPanel() {
 }
 
 export default AdminBlogsPanel
-
