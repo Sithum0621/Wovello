@@ -1,7 +1,11 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { motion } from 'framer-motion'
-import { fetchPublishedProjectBySlug, mapProjectForDetailPage } from '../lib/projectQueries'
+import {
+  fetchPublishedProjectBySlug,
+  hasUsableLiveLink,
+  mapProjectForDetailPage,
+} from '../lib/projectQueries'
 import './ProjectDetail.css'
 
 const sectionVariants = {
@@ -204,11 +208,20 @@ function ProjectDetail() {
         >
           <h2>Explore Case Study</h2>
           <div className="action-btn-row">
-            {project.liveLink ? (
-              <a href={project.liveLink} target="_blank" rel="noopener noreferrer" className="detail-btn">
+            {hasUsableLiveLink(project.liveLink) ? (
+              <a
+                href={project.liveLink.trim()}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="detail-btn"
+              >
                 Live Preview
               </a>
-            ) : null}
+            ) : (
+              <Link to="/coming-soon" className="detail-btn">
+                Live Preview
+              </Link>
+            )}
             {project.detailsLink ? (
               <a href={project.detailsLink} target="_blank" rel="noopener noreferrer" className="detail-btn">
                 External case study

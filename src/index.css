@@ -1,4 +1,5 @@
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+@import 'tailwindcss';
 
 :root {
   --wovello-bg: #080f1a;
@@ -351,6 +352,26 @@ body {
 .dashboard-table-actions .menu-item {
   flex: 0 0 auto;
   padding: 8px 12px;
+}
+
+.dashboard-action-status {
+  border-color: rgba(130, 174, 255, 0.32);
+  color: #c7d8f2;
+}
+
+.dashboard-action-status:hover {
+  border-color: rgba(165, 180, 252, 0.48);
+  background: rgba(113, 169, 255, 0.12);
+}
+
+.dashboard-action-edit {
+  border-color: rgba(130, 174, 255, 0.32);
+  color: #c7d8f2;
+}
+
+.dashboard-action-edit:hover {
+  border-color: rgba(165, 180, 252, 0.48);
+  background: rgba(113, 169, 255, 0.12);
 }
 
 .dashboard-action-delete {

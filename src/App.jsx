@@ -4,9 +4,11 @@ import Home from './pages/Home'
 import Auth from './pages/Auth'
 import AdminDashboard from './pages/AdminDashboard'
 import Blog from './pages/Blog'
+import BlogPost from './pages/BlogPost'
 import Projects from './pages/Projects'
 import ProjectDetail from './pages/ProjectDetail'
 import Company from './pages/Company'
+import ComingSoon from './pages/ComingSoon'
 import { clearAdminVerifiedSession, isAdminVerifiedSession } from './auth/adminSession'
 import supabase from './supabaseClient'
 
@@ -29,9 +31,11 @@ function App() {
     <Routes>
       <Route path="/" element={<Home />} />
       <Route path="/blog" element={<Blog />} />
+      <Route path="/blog/:id" element={<BlogPost />} />
       <Route path="/services" element={<Navigate to="/blog" replace />} />
       <Route path="/projects" element={<Projects />} />
       <Route path="/projects/:id" element={<ProjectDetail />} />
+      <Route path="/coming-soon" element={<ComingSoon />} />
       <Route path="/company" element={<Company />} />
       <Route path="/about" element={<Navigate to="/company#about" replace />} />
       <Route path="/contact" element={<Navigate to="/company#contact" replace />} />

@@ -34,6 +34,52 @@ const emptyFormState = () => ({
   sortOrderInput: '',
 })
 
+function listToComma(val) {
+  if (Array.isArray(val)) return val.join(', ')
+  if (typeof val === 'string') return val
+  return ''
+}
+
+/** Map a projects table row (admin select) into the add/edit form shape. */
+function rowToFormState(row) {
+  const wm =
+    row.walkthrough_media && typeof row.walkthrough_media === 'object' && !Array.isArray(row.walkthrough_media)
+      ? row.walkthrough_media
+      : null
+  let featuresJson = ''
+  if (row.features != null) {
+    try {
+      featuresJson = JSON.stringify(row.features, null, 2)
+    } catch {
+      featuresJson = ''
+    }
+  }
+  return {
+    title: row.title ?? '',
+    slugInput: row.slug ?? '',
+    categoryId: row.category_id != null ? String(row.category_id) : '',
+    tagline: row.tagline ?? '',
+    cardDescription: row.card_description ?? '',
+    imageUrl: row.image_url ?? '',
+    liveLink: row.live_link ?? '',
+    detailsLink: row.details_link ?? '',
+    tagsInput: listToComma(row.tags),
+    techStackInput: listToComma(row.tech_stack),
+    clientLabel: row.client_label ?? '',
+    problem: row.problem ?? '',
+    solution: row.solution ?? '',
+    featuresJson,
+    architectureText: Array.isArray(row.architecture) ? row.architecture.join('\n') : '',
+    resultsText: Array.isArray(row.results) ? row.results.join('\n') : '',
+    walkthroughType: wm?.type === 'image' ? 'image' : 'video',
+    walkthroughTitle: typeof wm?.title === 'string' ? wm.title : '',
+    walkthroughSummary: typeof wm?.summary === 'string' ? wm.summary : '',
+    status: row.status === 'completed' ? 'completed' : 'ongoing',
+    published: Boolean(row.published),
+    sortOrderInput: Number.isFinite(row.sort_order) ? String(row.sort_order) : '',
+  }
+}
+
 function AdminProjectsPanel() {
   const [projects, setProjects] = useState([])
   const [categories, setCategories] = useState([])
@@ -43,6 +89,8 @@ function AdminProjectsPanel() {
   const [showAddForm, setShowAddForm] = useState(false)
   const [form, setForm] = useState(emptyFormState)
   const [submitting, setSubmitting] = useState(false)
+  const [editingProjectId, setEditingProjectId] = useState(null)
+  const [editingSortFallback, setEditingSortFallback] = useState(null)
 
   const setField = (key, value) => setForm((prev) => ({ ...prev, [key]: value }))
 
@@ -66,8 +114,28 @@ function AdminProjectsPanel() {
 
   const resetFormAndClose = () => {
     setForm(emptyFormState())
+    setEditingProjectId(null)
+    setEditingSortFallback(null)
     setSuccess('')
     setShowAddForm(false)
+  }
+
+  const startEditProject = (row) => {
+    setError('')
+    setSuccess('')
+    setForm(rowToFormState(row))
+    setEditingProjectId(row.id)
+    setEditingSortFallback(Number.isFinite(row.sort_order) ? row.sort_order : 0)
+    setShowAddForm(true)
+  }
+
+  const openAddProduct = () => {
+    setError('')
+    setSuccess('')
+    setEditingProjectId(null)
+    setEditingSortFallback(null)
+    setForm(emptyFormState())
+    setShowAddForm(true)
   }
 
   const toggleStatus = async (row) => {
@@ -130,16 +198,23 @@ function AdminProjectsPanel() {
     setSubmitting(true)
     setError('')
 
-    const { data: maxRow } = await supabase
-      .from('projects')
-      .select('sort_order')
-      .order('sort_order', { ascending: false })
-      .limit(1)
-      .maybeSingle()
-
-    const nextSort = Number.isFinite(maxRow?.sort_order) ? maxRow.sort_order + 1 : 0
     const sortParsed = Number.parseInt(String(form.sortOrderInput).trim(), 10)
-    const sort_order = Number.isFinite(sortParsed) ? sortParsed : nextSort
+    let sort_order
+    if (Number.isFinite(sortParsed)) {
+      sort_order = sortParsed
+    } else if (editingProjectId) {
+      sort_order =
+        editingSortFallback != null && Number.isFinite(editingSortFallback) ? editingSortFallback : 0
+    } else {
+      const { data: maxRow } = await supabase
+        .from('projects')
+        .select('sort_order')
+        .order('sort_order', { ascending: false })
+        .limit(1)
+        .maybeSingle()
+      const nextSort = Number.isFinite(maxRow?.sort_order) ? maxRow.sort_order + 1 : 0
+      sort_order = nextSort
+    }
 
     const wt = form.walkthroughTitle.trim()
     const ws = form.walkthroughSummary.trim()
@@ -175,6 +250,20 @@ function AdminProjectsPanel() {
       sort_order,
     }
 
+    if (editingProjectId) {
+      const { error: updateError } = await supabase.from('projects').update(payload).eq('id', editingProjectId)
+      setSubmitting(false)
+      if (updateError) {
+        setError(updateError.message)
+        return
+      }
+      setError('')
+      setSuccess(`Product “${trimmedTitle}” was updated.`)
+      resetFormAndClose()
+      load()
+      return
+    }
+
     const { error: insertError } = await supabase.from('projects').insert(payload)
 
     setSubmitting(false)
@@ -198,7 +287,7 @@ function AdminProjectsPanel() {
           <p>Manage project statuses and content.</p>
         </div>
         {!showAddForm ? (
-          <button type="button" className="dashboard-primary-btn" onClick={() => setShowAddForm(true)}>
+          <button type="button" className="dashboard-primary-btn" onClick={openAddProduct}>
             Add product
           </button>
         ) : null}
@@ -209,10 +298,10 @@ function AdminProjectsPanel() {
           className="dashboard-add-panel"
           role="dialog"
           aria-modal="false"
-          aria-labelledby="add-product-form-title"
+          aria-labelledby="project-form-title"
         >
           <div className="dashboard-add-panel-head">
-            <h3 id="add-product-form-title">Add product</h3>
+            <h3 id="project-form-title">{editingProjectId ? 'Edit product' : 'Add product'}</h3>
             <button type="button" className="menu-item" onClick={resetFormAndClose}>
               Cancel
             </button>
@@ -460,7 +549,13 @@ function AdminProjectsPanel() {
 
               <div className="dashboard-form-actions dashboard-field-span-2">
                 <button type="submit" className="dashboard-primary-btn" disabled={submitting}>
-                  {submitting ? 'Adding…' : 'Save product'}
+                  {submitting
+                    ? editingProjectId
+                      ? 'Updating…'
+                      : 'Adding…'
+                    : editingProjectId
+                      ? 'Update product'
+                      : 'Save product'}
                 </button>
               </div>
             </div>
@@ -519,6 +614,9 @@ function AdminProjectsPanel() {
                       <div className="dashboard-table-actions">
                         <button type="button" className="menu-item dashboard-action-status" onClick={() => toggleStatus(row)}>
                           Mark as {row.status === 'completed' ? 'Ongoing' : 'Completed'}
+                        </button>
+                        <button type="button" className="menu-item dashboard-action-edit" onClick={() => startEditProject(row)}>
+                          Edit
                         </button>
                         <button type="button" className="menu-item dashboard-action-delete" onClick={() => deleteProject(row)}>
                           Delete

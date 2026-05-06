@@ -47,12 +47,26 @@ async function enrichRowsWithCategory(rows) {
   }))
 }
 
-export async function fetchPublishedProjects() {
-  const res = await supabase
-    .from('projects')
-    .select(PROJECT_SELECT_PUBLIC)
-    .eq('status', 'ongoing')
-    .order('sort_order', { ascending: true })
+/**
+ * Published projects for the marketing home page.
+ * @param {{ status?: 'ongoing' | 'completed'; limit?: number | null }} options
+ */
+export async function fetchPublishedProjects(options = {}) {
+  const { status = 'ongoing', limit = null } = options
+
+  let query = supabase.from('projects').select(PROJECT_SELECT_PUBLIC).eq('status', status)
+
+  if (status === 'completed') {
+    query = query.order('updated_at', { ascending: false })
+  } else {
+    query = query.order('sort_order', { ascending: true })
+  }
+
+  if (limit != null && Number.isFinite(limit) && limit > 0) {
+    query = query.limit(limit)
+  }
+
+  const res = await query
 
   if (res.error) return res
   const data = await enrichRowsWithCategory(res.data ?? [])
@@ -77,6 +91,12 @@ export async function fetchAllProjectsAdmin() {
 
 export async function fetchCategories() {
   return supabase.from('project_categories').select('id, slug, name, sort_order').order('sort_order', { ascending: true })
+}
+
+/** True when `live_link` should open an external URL (non-empty after trim). */
+export function hasUsableLiveLink(liveLink) {
+  if (liveLink == null) return false
+  return String(liveLink).trim().length > 0
 }
 
 export function mapProjectForHomeCard(row) {

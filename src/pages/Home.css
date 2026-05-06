@@ -112,6 +112,20 @@
   letter-spacing: -0.02em;
 }
 
+.home-projects-head {
+  margin: 0 0 4px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.22);
+}
+
+.home-projects-head h2 {
+  margin: 0 0 12px;
+}
+
+.home-projects-head .projects-section-lead {
+  margin: 0;
+}
+
 .impact-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));

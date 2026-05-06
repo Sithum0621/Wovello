@@ -3,12 +3,64 @@ import { motion, useInView } from 'framer-motion'
 import { Link } from 'react-router-dom'
 import Navbar from '../components/Navbar'
 import Footer from '../components/Footer'
-import { fetchPublishedProjects, mapProjectForHomeCard } from '../lib/projectQueries'
+import { fetchPublishedProjects, hasUsableLiveLink, mapProjectForHomeCard } from '../lib/projectQueries'
 import supabase from '../supabaseClient'
 import './Home.css'
 
+const COMPLETED_HOME_LIMIT = 4
+
 const PROJECT_CARD_IMAGE_FALLBACK =
   'https://images.unsplash.com/photo-1555949963-aa79dcee981c?auto=format&fit=crop&w=1400&q=80'
+
+function HomeProjectCard({ project }) {
+  const previewSrc = project.previewImage ?? project.image ?? PROJECT_CARD_IMAGE_FALLBACK
+  return (
+    <article className="project-card project-card-rich glass-card">
+      <div className="project-card-media">
+        <img
+          src={previewSrc}
+          alt={`${project.title} preview`}
+          loading="lazy"
+          decoding="async"
+          className="project-card-image"
+        />
+        <div className="project-card-media-overlay" aria-hidden="true" />
+      </div>
+      <div className="project-card-body">
+        <p className="project-card-category">{project.category}</p>
+        <h3>{project.title}</h3>
+        <p className="project-card-desc">{project.cardDescription ?? project.tagline}</p>
+        <ul className="project-card-tags" aria-label="Technologies">
+          {(project.techStack ?? []).map((tag) => (
+            <li key={`${project.slug}-${tag}`}>{tag}</li>
+          ))}
+        </ul>
+        <div className="project-card-actions">
+          <Link to={`/projects/${project.slug}`} className="project-btn project-btn-details">
+            View details
+          </Link>
+          {hasUsableLiveLink(project.liveLink) ? (
+            <a
+              href={project.liveLink.trim()}
+              className="project-btn project-btn-live"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Live preview
+              <span className="project-btn-external" aria-hidden="true">
+                ↗
+              </span>
+            </a>
+          ) : (
+            <Link to="/coming-soon" className="project-btn project-btn-live">
+              Live preview
+            </Link>
+          )}
+        </div>
+      </div>
+    </article>
+  )
+}
 
 const reviews = [
   {
@@ -87,9 +139,12 @@ function CountUpNumber({ value, suffix = '' }) {
 }
 
 function Home() {
-  const [projects, setProjects] = useState([])
-  const [projectsLoading, setProjectsLoading] = useState(true)
-  const [projectsError, setProjectsError] = useState('')
+  const [completedProjects, setCompletedProjects] = useState([])
+  const [ongoingProjects, setOngoingProjects] = useState([])
+  const [completedLoading, setCompletedLoading] = useState(true)
+  const [ongoingLoading, setOngoingLoading] = useState(true)
+  const [completedError, setCompletedError] = useState('')
+  const [ongoingError, setOngoingError] = useState('')
   const [ongoingProjectsCount, setOngoingProjectsCount] = useState(0)
   const [completedProjectsCount, setCompletedProjectsCount] = useState(0)
   const [activeUsersCount] = useState(1500)
@@ -135,16 +190,31 @@ function Home() {
     let cancelled = false
 
     async function loadProjects() {
-      const { data, error } = await fetchPublishedProjects()
+      setCompletedLoading(true)
+      setOngoingLoading(true)
+      const [completedRes, ongoingRes] = await Promise.all([
+        fetchPublishedProjects({ status: 'completed', limit: COMPLETED_HOME_LIMIT }),
+        fetchPublishedProjects({ status: 'ongoing' }),
+      ])
       if (cancelled) return
-      if (error) {
-        setProjectsError(error.message)
-        setProjects([])
+
+      if (completedRes.error) {
+        setCompletedError(completedRes.error.message)
+        setCompletedProjects([])
       } else {
-        setProjects((data ?? []).map(mapProjectForHomeCard))
-        setProjectsError('')
+        setCompletedError('')
+        setCompletedProjects((completedRes.data ?? []).map(mapProjectForHomeCard))
       }
-      setProjectsLoading(false)
+      setCompletedLoading(false)
+
+      if (ongoingRes.error) {
+        setOngoingError(ongoingRes.error.message)
+        setOngoingProjects([])
+      } else {
+        setOngoingError('')
+        setOngoingProjects((ongoingRes.data ?? []).map(mapProjectForHomeCard))
+      }
+      setOngoingLoading(false)
     }
 
     loadProjects()
@@ -215,82 +285,62 @@ function Home() {
         </div>
       </motion.section>
 
+      {(completedLoading || completedError || completedProjects.length > 0) ? (
+        <motion.section
+          className="projects-section projects-section-completed"
+          id="completed-projects"
+          variants={sectionVariants}
+          initial="hidden"
+          whileInView="visible"
+          viewport={{ once: true, amount: 0.2 }}
+        >
+          <header className="home-projects-head">
+            <motion.h2 variants={itemVariants}>Completed Projects</motion.h2>
+            <motion.p className="projects-section-lead" variants={itemVariants}>
+              Recently shipped work—up to four highlights, refreshed as new launches land.
+            </motion.p>
+          </header>
+          <div className="projects-grid">
+            {completedError ? (
+              <p className="projects-section-error" role="alert">
+                {completedError}
+              </p>
+            ) : completedLoading ? (
+              <p className="projects-section-loading">Loading completed projects…</p>
+            ) : (
+              completedProjects.map((project) => <HomeProjectCard key={project.key} project={project} />)
+            )}
+          </div>
+        </motion.section>
+      ) : null}
+
       <motion.section
-        className="projects-section"
+        className="projects-section projects-section-ongoing"
         id="projects"
         variants={sectionVariants}
         initial="hidden"
         whileInView="visible"
         viewport={{ once: true, amount: 0.2 }}
       >
-        <motion.h2 variants={itemVariants}>Ongoing Projects</motion.h2>
-        <p className="projects-section-lead">
-          Ship-ready builds across commerce, intelligence, and regulated industries—with architecture you can extend.
-        </p>
+        <header className="home-projects-head">
+          <motion.h2 variants={itemVariants}>Ongoing Projects</motion.h2>
+          <motion.p className="projects-section-lead" variants={itemVariants}>
+            Ship-ready builds across commerce, intelligence, and regulated industries—with architecture you can extend.
+          </motion.p>
+        </header>
         <div className="projects-grid">
-          {projectsError ? (
+          {ongoingError ? (
             <p className="projects-section-error" role="alert">
-              {projectsError}
+              {ongoingError}
             </p>
-          ) : projectsLoading ? (
+          ) : ongoingLoading ? (
             <p className="projects-section-loading">Loading projects…</p>
-          ) : projects.length === 0 ? (
+          ) : ongoingProjects.length === 0 ? (
             <p className="projects-section-empty">
-              No projects published yet. Add some from the admin dashboard after connecting Supabase.
+              No ongoing projects published yet. Add some from the admin dashboard after connecting Supabase.
             </p>
           ) : (
-            projects.map((project) => {
-              const previewSrc = project.previewImage ?? project.image ?? PROJECT_CARD_IMAGE_FALLBACK
-              return (
-                <article
-                  className="project-card project-card-rich glass-card"
-                  key={project.key}
-                >
-                  <div className="project-card-media">
-                    <img
-                      src={previewSrc}
-                      alt={`${project.title} preview`}
-                      loading="lazy"
-                      decoding="async"
-                      className="project-card-image"
-                    />
-                    <div className="project-card-media-overlay" aria-hidden="true" />
-                  </div>
-                  <div className="project-card-body">
-                    <p className="project-card-category">{project.category}</p>
-                    <h3>{project.title}</h3>
-                    <p className="project-card-desc">{project.cardDescription ?? project.tagline}</p>
-                    <ul className="project-card-tags" aria-label="Technologies">
-                      {(project.techStack ?? []).map((tag) => (
-                        <li key={`${project.slug}-${tag}`}>{tag}</li>
-                      ))}
-                    </ul>
-                    <div className="project-card-actions">
-                      <Link to={`/projects/${project.slug}`} className="project-btn project-btn-details">
-                        View details
-                      </Link>
-                      {project.liveLink ? (
-                        <a
-                          href={project.liveLink}
-                          className="project-btn project-btn-live"
-                          target="_blank"
-                          rel="noopener noreferrer"
-                        >
-                          Live preview
-                          <span className="project-btn-external" aria-hidden="true">
-                            ↗
-                          </span>
-                        </a>
-                      ) : (
-                        <Link to="/contact" className="project-btn project-btn-live project-btn-live-muted">
-                          Request demo
-                        </Link>
-                      )}
-                    </div>
-                  </div>
-                </article>
-              )
-            })
+            ongoingProjects.map((project) => <HomeProjectCard key={project.key} project={project} />)
           )}
         </div>
       </motion.section>
