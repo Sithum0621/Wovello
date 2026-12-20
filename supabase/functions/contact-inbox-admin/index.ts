@@ -5,11 +5,18 @@ const corsHeaders = {
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
 }
 
-type InboxPayload =
-  | { action?: 'list' }
-  | { action?: 'update_status'; submissionId?: string; status?: string }
+type InboxPayload = {
+  action?: string
+  submissionId?: string | number
+  status?: string
+  body?: string
+  draftId?: string | number
+  format?: string
+  scope?: string
+}
 
 const ALLOWED_STATUSES = new Set(['new', 'read', 'drafted', 'replied', 'won', 'lost'])
+const DRAFT_STATUSES = new Set(['draft', 'approved', 'sent'])
 
 function getBearerToken(request: Request) {
   const auth = request.headers.get('authorization') || request.headers.get('Authorization') || ''
@@ -41,6 +48,23 @@ async function resolveAdminProfile(
     .eq('email', user.email)
     .maybeSingle()
   return adminByEmail
+}
+
+async function writeAudit(
+  adminClient: ReturnType<typeof createClient>,
+  actorId: string,
+  role: string,
+  action: string,
+  entity: string,
+  entityId: string | null,
+) {
+  await adminClient.from('audit_log').insert({
+    actor_id: actorId,
+    actor_role: role,
+    action,
+    entity,
+    entity_id: entityId,
+  })
 }
 
 Deno.serve(async (request) => {
@@ -90,7 +114,7 @@ Deno.serve(async (request) => {
     if (action === 'list') {
       const { data, error, count } = await adminClient
         .from('contact_submissions')
-        .select('id, full_name, email, subject, message, status, created_at', { count: 'exact' })
+        .select('id, full_name, email, subject, message, status, source, created_at', { count: 'exact' })
         .order('created_at', { ascending: false })
 
       if (error) {
@@ -125,15 +149,87 @@ Deno.serve(async (request) => {
         return json({ error: error.message }, 500)
       }
 
-      await adminClient.from('audit_log').insert({
-        actor_id: user.id,
-        actor_role: role,
-        action: 'status_change',
-        entity: 'contact_submissions',
-        entity_id: submissionId,
-      })
-
+      await writeAudit(adminClient, user.id, role, 'status_change', 'contact_submissions', submissionId)
       return json({ success: true, appliedStatus: status })
+    }
+
+    if (action === 'list_drafts') {
+      const submissionId = payload.submissionId == null ? '' : String(payload.submissionId).trim()
+      if (!submissionId) {
+        return json({ error: 'Missing inquiry id' }, 400)
+      }
+
+      const { data, error } = await adminClient
+        .from('inquiry_drafts')
+        .select('id, inquiry_id, body, status, created_by, created_at')
+        .eq('inquiry_id', submissionId)
+        .order('created_at', { ascending: false })
+
+      if (error) {
+        return json({ error: error.message }, 500)
+      }
+
+      return json({ success: true, drafts: data ?? [] })
+    }
+
+    if (action === 'save_draft') {
+      const submissionId = payload.submissionId == null ? '' : String(payload.submissionId).trim()
+      const body = typeof payload.body === 'string' ? payload.body.trim() : ''
+      if (!submissionId || !body) {
+        return json({ error: 'Draft reply requires an inquiry and body' }, 400)
+      }
+
+      const { data, error } = await adminClient
+        .from('inquiry_drafts')
+        .insert({
+          inquiry_id: submissionId,
+          body,
+          status: 'draft',
+          created_by: user.id,
+        })
+        .select('id')
+        .maybeSingle()
+
+      if (error) {
+        return json({ error: error.message }, 500)
+      }
+
+      await writeAudit(
+        adminClient,
+        user.id,
+        role,
+        'create',
+        'inquiry_drafts',
+        data?.id == null ? submissionId : String(data.id),
+      )
+      return json({ success: true, draftId: data?.id ?? null })
+    }
+
+    if (action === 'update_draft_status') {
+      if (role === 'agent') {
+        return json({ error: 'Agent accounts cannot approve or mark drafts as sent' }, 403)
+      }
+
+      const draftId = payload.draftId == null ? '' : String(payload.draftId).trim()
+      const status = typeof payload.status === 'string' ? payload.status : ''
+      if (!draftId || !DRAFT_STATUSES.has(status) || status === 'draft') {
+        return json({ error: 'Invalid draft status payload' }, 400)
+      }
+
+      const { error } = await adminClient.from('inquiry_drafts').update({ status }).eq('id', draftId)
+      if (error) {
+        return json({ error: error.message }, 500)
+      }
+
+      await writeAudit(adminClient, user.id, role, 'status_change', 'inquiry_drafts', draftId)
+      return json({ success: true, appliedStatus: status })
+    }
+
+    if (action === 'log_export') {
+      const format = typeof payload.format === 'string' ? payload.format : 'json'
+      const scope = typeof payload.scope === 'string' ? payload.scope : 'inquiries'
+      await writeAudit(adminClient, user.id, role, 'export', scope, format)
+      return json({ success: true })
     }
 
     return json({ error: 'Invalid action' }, 400)

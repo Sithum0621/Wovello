@@ -1,16 +1,13 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useState } from 'react'
 import supabase from '../supabaseClient'
 import AdminProjectsPanel from '../components/AdminProjectsPanel'
 import AdminCategoriesPanel from '../components/AdminCategoriesPanel'
 import AdminBlogsPanel from '../components/AdminBlogsPanel'
 import AdminAuditPanel from '../components/AdminAuditPanel'
+import AdminInquiriesPanel from '../components/AdminInquiriesPanel'
 import wovelloLogoLight from '../assets/wovello-logo-light.png'
 import { fetchAdminProfile } from '../lib/adminProfile'
-import {
-  allowedInquiryStatuses,
-  canViewAuditLog,
-  isAdminManager,
-} from '../lib/adminRoles'
+import { allowedInquiryStatuses, canViewAuditLog, isAdminManager } from '../lib/adminRoles'
 import { useSeo } from '../hooks/useSeo'
 import './AdminDashboard.css'
 
@@ -29,13 +26,32 @@ function AdminDashboard({ userEmail, onSignOut }) {
   const [totalCount, setTotalCount] = useState(0)
   const [adminName, setAdminName] = useState('')
   const [adminRole, setAdminRole] = useState('')
+  const [actorId, setActorId] = useState('')
   const [ongoingProjectsCount, setOngoingProjectsCount] = useState(0)
   const [completedProjectsCount, setCompletedProjectsCount] = useState(0)
-  const [inboxFilter, setInboxFilter] = useState('all')
   const [statusSavingId, setStatusSavingId] = useState(null)
 
   const manager = isAdminManager(adminRole)
-  const inquiryStatuses = allowedInquiryStatuses(adminRole)
+
+  const fetchSubmissions = async () => {
+    setLoading(true)
+    setError('')
+    const { data, error: fetchError } = await supabase.functions.invoke('contact-inbox-admin', {
+      body: { action: 'list' },
+    })
+
+    if (fetchError || data?.error) {
+      setError(data?.error || 'Unable to load submissions right now.')
+      setSubmissions([])
+      setTotalCount(0)
+      setLoading(false)
+      return
+    }
+
+    setSubmissions(data?.submissions ?? [])
+    setTotalCount(Number.isFinite(data?.totalCount) ? data.totalCount : 0)
+    setLoading(false)
+  }
 
   useEffect(() => {
     const fetchAdmin = async () => {
@@ -49,6 +65,7 @@ function AdminDashboard({ userEmail, onSignOut }) {
       const resolvedName = profile?.full_name?.trim()
       setAdminName(resolvedName || user.user_metadata?.full_name || user.email || 'Admin')
       setAdminRole(profile?.role || '')
+      setActorId(user.id)
     }
 
     fetchAdmin()
@@ -74,30 +91,16 @@ function AdminDashboard({ userEmail, onSignOut }) {
   }, [activeSection])
 
   useEffect(() => {
-    const fetchSubmissions = async () => {
-      setLoading(true)
-      setError('')
-      const { data, error: fetchError } = await supabase.functions.invoke('contact-inbox-admin', {
-        body: { action: 'list' },
-      })
-
-      if (fetchError || data?.error) {
-        setError(data?.error || 'Unable to load submissions right now.')
-        setSubmissions([])
-        setTotalCount(0)
-        setLoading(false)
-        return
-      }
-
-      setSubmissions(data?.submissions ?? [])
-      setTotalCount(Number.isFinite(data?.totalCount) ? data.totalCount : 0)
-      setLoading(false)
-    }
-
     fetchSubmissions()
   }, [])
 
   const updateSubmissionStatus = async (submission, nextStatus) => {
+    const allowed = allowedInquiryStatuses(adminRole)
+    if (!allowed.includes(nextStatus) && nextStatus !== (submission.status || 'new')) {
+      setError('Your role cannot set that inquiry status.')
+      return
+    }
+
     setStatusSavingId(submission.id)
     const { error: statusError, data: statusData } = await supabase.functions.invoke(
       'contact-inbox-admin',
@@ -126,42 +129,6 @@ function AdminDashboard({ userEmail, onSignOut }) {
     )
     setStatusSavingId(null)
   }
-
-  const filteredSubmissions = useMemo(() => {
-    if (inboxFilter === 'all') return submissions
-    return submissions.filter((item) => (item.status || 'new') === inboxFilter)
-  }, [submissions, inboxFilter])
-
-  const buildReplyMailto = (submission) => {
-    const to = (submission.email || '').trim()
-    const customerName = (submission.full_name || 'Valued Client').trim()
-    const subject = encodeURIComponent(
-      'Response from Wovello Tech - Strategic Software Solutions & Inquiry Follow-up',
-    )
-    const body = encodeURIComponent(
-      `Hi ${customerName},
-
-Thank you for reaching out to Wovello. We are experts in Web/Mobile Development, AI Systems, and Cybersecurity. Regarding your inquiry...
-
-Our team is reviewing your requirements and will share strategic recommendations aligned with your goals.
-
-Best regards,
-Wovello Tech
-Software Engineering Team`,
-    )
-    return `mailto:${to}?subject=${subject}&body=${body}`
-  }
-
-  const formatDate = (dateValue) =>
-    dateValue
-      ? new Intl.DateTimeFormat('en-US', {
-          year: 'numeric',
-          month: 'short',
-          day: '2-digit',
-          hour: '2-digit',
-          minute: '2-digit',
-        }).format(new Date(dateValue))
-      : '-'
 
   return (
     <main className="dashboard-page">
@@ -259,100 +226,16 @@ Software Engineering Team`,
             </article>
           </div>
         ) : activeSection === 'submissions' ? (
-          <>
-            <section className="dashboard-table-section">
-              <div className="dashboard-table-header dashboard-table-header-with-action">
-                <div>
-                  <h2>Contact Submissions</h2>
-                  <p>Newest inquiries first. Agent accounts can set status to drafted only.</p>
-                </div>
-                <div className="dashboard-inbox-filters" role="tablist" aria-label="Inbox filters">
-                  {['all', 'new', 'read', 'drafted', 'replied'].map((filter) => (
-                    <button
-                      key={filter}
-                      type="button"
-                      className={`menu-item${inboxFilter === filter ? ' menu-item-active' : ''}`}
-                      onClick={() => setInboxFilter(filter)}
-                    >
-                      {filter === 'all' ? 'All' : filter[0].toUpperCase() + filter.slice(1)}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              {error ? <p className="dashboard-feedback dashboard-feedback-error">{error}</p> : null}
-
-              <div className="dashboard-table-wrap">
-                <table className="dashboard-table">
-                  <thead>
-                    <tr>
-                      <th>Name</th>
-                      <th>Email</th>
-                      <th>Subject</th>
-                      <th>Message</th>
-                      <th>Status</th>
-                      <th>Created</th>
-                      <th>Action</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {loading ? (
-                      <tr>
-                        <td colSpan={7} className="dashboard-cell-muted">
-                          Loading submissions...
-                        </td>
-                      </tr>
-                    ) : filteredSubmissions.length === 0 ? (
-                      <tr>
-                        <td colSpan={7} className="dashboard-cell-muted">
-                          No submissions found for this filter.
-                        </td>
-                      </tr>
-                    ) : (
-                      filteredSubmissions.map((submission) => (
-                        <tr key={submission.id}>
-                          <td>{submission.full_name ?? '-'}</td>
-                          <td>{submission.email ?? '-'}</td>
-                          <td>{submission.subject ?? '-'}</td>
-                          <td className="dashboard-message-cell">{submission.message ?? '-'}</td>
-                          <td>{submission.status ?? 'new'}</td>
-                          <td>{formatDate(submission.created_at)}</td>
-                          <td className="dashboard-table-actions-cell">
-                            <div className="dashboard-table-actions">
-                              {manager ? (
-                                <a
-                                  href={buildReplyMailto(submission)}
-                                  className="menu-item"
-                                  onClick={() => {
-                                    if ((submission.status || 'new') === 'new') {
-                                      updateSubmissionStatus(submission, 'read')
-                                    }
-                                  }}
-                                >
-                                  Reply
-                                </a>
-                              ) : null}
-                              {inquiryStatuses.map((status) => (
-                                <button
-                                  key={status}
-                                  type="button"
-                                  className="menu-item"
-                                  onClick={() => updateSubmissionStatus(submission, status)}
-                                  disabled={statusSavingId === submission.id || submission.status === status}
-                                >
-                                  Mark {status}
-                                </button>
-                              ))}
-                            </div>
-                          </td>
-                        </tr>
-                      ))
-                    )}
-                  </tbody>
-                </table>
-              </div>
-            </section>
-          </>
+          <AdminInquiriesPanel
+            role={adminRole}
+            actorId={actorId}
+            submissions={submissions}
+            loading={loading}
+            error={error}
+            onRefresh={fetchSubmissions}
+            onStatusChange={updateSubmissionStatus}
+            statusSavingId={statusSavingId}
+          />
         ) : activeSection === 'projects' ? (
           <AdminProjectsPanel canManage={manager} />
         ) : activeSection === 'blogs' ? (
