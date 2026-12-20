@@ -33,8 +33,8 @@ body {
   font-family: 'Inter', 'Segoe UI', Roboto, Arial, sans-serif;
   line-height: 1.65;
   letter-spacing: -0.01em;
-  color: var(--wovello-text);
-  background: var(--wovello-bg);
+  color: #0f172a;
+  background: #f8fafc;
 }
 
 body:has(.home-page),
