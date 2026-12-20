@@ -41,7 +41,9 @@ body:has(.home-page),
 body:has(.company-page),
 body:has(.subpage),
 body:has(.legal-page),
-body:has(.project-detail-page) {
+body:has(.project-detail-page),
+body:has(.auth-page),
+body:has(.dashboard-page) {
   color: #0f172a;
   background: #f8fafc;
 }

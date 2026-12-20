@@ -54,7 +54,11 @@ async function enrichRowsWithCategory(rows) {
 export async function fetchPublishedProjects(options = {}) {
   const { status = 'ongoing', limit = null } = options
 
-  let query = supabase.from('projects').select(PROJECT_SELECT_PUBLIC).eq('status', status)
+  let query = supabase
+    .from('projects')
+    .select(PROJECT_SELECT_PUBLIC)
+    .eq('status', status)
+    .eq('published', true)
 
   if (status === 'completed') {
     query = query.order('updated_at', { ascending: false })
@@ -78,6 +82,7 @@ export async function fetchPublishedProjectBySlug(slug) {
     .from('projects')
     .select(PROJECT_SELECT_PUBLIC)
     .eq('slug', slug)
+    .eq('published', true)
     .maybeSingle()
 
   if (res.error || !res.data) return res

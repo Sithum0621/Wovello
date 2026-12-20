@@ -3,8 +3,16 @@ import supabase from '../supabaseClient'
 import AdminProjectsPanel from '../components/AdminProjectsPanel'
 import AdminCategoriesPanel from '../components/AdminCategoriesPanel'
 import AdminBlogsPanel from '../components/AdminBlogsPanel'
-import wovelloLogoMark from '../assets/wovello-logo-mark.png'
+import AdminAuditPanel from '../components/AdminAuditPanel'
+import wovelloLogoLight from '../assets/wovello-logo-light.png'
+import { fetchAdminProfile } from '../lib/adminProfile'
+import {
+  allowedInquiryStatuses,
+  canViewAuditLog,
+  isAdminManager,
+} from '../lib/adminRoles'
 import { useSeo } from '../hooks/useSeo'
+import './AdminDashboard.css'
 
 function AdminDashboard({ userEmail, onSignOut }) {
   useSeo({
@@ -20,43 +28,30 @@ function AdminDashboard({ userEmail, onSignOut }) {
   const [error, setError] = useState('')
   const [totalCount, setTotalCount] = useState(0)
   const [adminName, setAdminName] = useState('')
+  const [adminRole, setAdminRole] = useState('')
   const [ongoingProjectsCount, setOngoingProjectsCount] = useState(0)
   const [completedProjectsCount, setCompletedProjectsCount] = useState(0)
   const [inboxFilter, setInboxFilter] = useState('all')
   const [statusSavingId, setStatusSavingId] = useState(null)
 
+  const manager = isAdminManager(adminRole)
+  const inquiryStatuses = allowedInquiryStatuses(adminRole)
+
   useEffect(() => {
-    const fetchAdminName = async () => {
+    const fetchAdmin = async () => {
       const {
         data: { user },
       } = await supabase.auth.getUser()
 
       if (!user) return
 
-      let profileData = null
-
-      const { data: profileById } = await supabase
-        .from('admin_profiles')
-        .select('full_name')
-        .eq('id', user.id)
-        .maybeSingle()
-
-      profileData = profileById
-
-      if (!profileData && user.email) {
-        const { data: profileByEmail } = await supabase
-          .from('admin_profiles')
-          .select('full_name')
-          .eq('email', user.email)
-          .maybeSingle()
-        profileData = profileByEmail
-      }
-
-      const resolvedName = profileData?.full_name?.trim()
-      setAdminName(resolvedName || user.user_metadata?.full_name || 'Sithum Jayawardhana')
+      const { profile } = await fetchAdminProfile(user)
+      const resolvedName = profile?.full_name?.trim()
+      setAdminName(resolvedName || user.user_metadata?.full_name || user.email || 'Admin')
+      setAdminRole(profile?.role || '')
     }
 
-    fetchAdminName()
+    fetchAdmin()
   }, [userEmail])
 
   useEffect(() => {
@@ -133,13 +128,8 @@ function AdminDashboard({ userEmail, onSignOut }) {
   }
 
   const filteredSubmissions = useMemo(() => {
-    if (inboxFilter === 'new') {
-      return submissions.filter((item) => (item.status || 'new') === 'new')
-    }
-    if (inboxFilter === 'replied') {
-      return submissions.filter((item) => item.status === 'replied')
-    }
-    return submissions
+    if (inboxFilter === 'all') return submissions
+    return submissions.filter((item) => (item.status || 'new') === inboxFilter)
   }, [submissions, inboxFilter])
 
   const buildReplyMailto = (submission) => {
@@ -179,17 +169,13 @@ Software Engineering Team`,
         <div className="dashboard-sidebar-top">
           <div className="dashboard-brand-wrap">
             <img
-              src={wovelloLogoMark}
-              alt=""
-              className="dashboard-brand-mark"
-              width={40}
-              height={40}
+              src={wovelloLogoLight}
+              alt="Wovello"
+              className="dashboard-logo"
+              width={150}
+              height={34}
               decoding="async"
             />
-            <div>
-              <p className="dashboard-brand">Wovello</p>
-              <p className="dashboard-subbrand">Software Company</p>
-            </div>
           </div>
           <nav className="dashboard-menu">
             <button
@@ -204,7 +190,7 @@ Software Engineering Team`,
               className={`menu-item${activeSection === 'submissions' ? ' menu-item-active' : ''}`}
               onClick={() => setActiveSection('submissions')}
             >
-              Contact inbox
+              Inquiries
             </button>
             <button
               type="button"
@@ -225,11 +211,17 @@ Software Engineering Team`,
               className={`menu-item${activeSection === 'blogs' ? ' menu-item-active' : ''}`}
               onClick={() => setActiveSection('blogs')}
             >
-              Create Blog
+              Blog
             </button>
-            <button type="button" className="menu-item" disabled>
-              Security
-            </button>
+            {canViewAuditLog(adminRole) ? (
+              <button
+                type="button"
+                className={`menu-item${activeSection === 'audit' ? ' menu-item-active' : ''}`}
+                onClick={() => setActiveSection('audit')}
+              >
+                Audit
+              </button>
+            ) : null}
           </nav>
         </div>
 
@@ -244,6 +236,7 @@ Software Engineering Team`,
       <section className="dashboard-main">
         <header className="dashboard-welcome">
           <h1>Welcome, {adminName}</h1>
+          {adminRole ? <span className="dashboard-role-pill">{adminRole}</span> : null}
         </header>
 
         {activeSection === 'dashboard' ? (
@@ -262,54 +255,28 @@ Software Engineering Team`,
             </article>
             <article className="dashboard-card">
               <h2>Portal Security</h2>
-              <p>Admin-only session verified by email-based guard.</p>
+              <p>Access is granted from admin_profiles roles, with server-side checks on inquiries.</p>
             </article>
           </div>
         ) : activeSection === 'submissions' ? (
           <>
-            <div className="dashboard-cards">
-              <article className="dashboard-card">
-                <h2>Total Submissions</h2>
-                <p>{totalCount} contact inquiries received.</p>
-              </article>
-              <article className="dashboard-card">
-                <h2>Filtered Messages</h2>
-                <p>{filteredSubmissions.length} currently shown.</p>
-              </article>
-              <article className="dashboard-card">
-                <h2>Portal Security</h2>
-                <p>Admin-only session verified by email-based guard.</p>
-              </article>
-            </div>
-
             <section className="dashboard-table-section">
               <div className="dashboard-table-header dashboard-table-header-with-action">
                 <div>
                   <h2>Contact Submissions</h2>
-                  <p>Newest inquiries first.</p>
+                  <p>Newest inquiries first. Agent accounts can set status to drafted only.</p>
                 </div>
                 <div className="dashboard-inbox-filters" role="tablist" aria-label="Inbox filters">
-                  <button
-                    type="button"
-                    className={`menu-item${inboxFilter === 'all' ? ' menu-item-active' : ''}`}
-                    onClick={() => setInboxFilter('all')}
-                  >
-                    All
-                  </button>
-                  <button
-                    type="button"
-                    className={`menu-item${inboxFilter === 'new' ? ' menu-item-active' : ''}`}
-                    onClick={() => setInboxFilter('new')}
-                  >
-                    New
-                  </button>
-                  <button
-                    type="button"
-                    className={`menu-item${inboxFilter === 'replied' ? ' menu-item-active' : ''}`}
-                    onClick={() => setInboxFilter('replied')}
-                  >
-                    Replied
-                  </button>
+                  {['all', 'new', 'read', 'drafted', 'replied'].map((filter) => (
+                    <button
+                      key={filter}
+                      type="button"
+                      className={`menu-item${inboxFilter === filter ? ' menu-item-active' : ''}`}
+                      onClick={() => setInboxFilter(filter)}
+                    >
+                      {filter === 'all' ? 'All' : filter[0].toUpperCase() + filter.slice(1)}
+                    </button>
+                  ))}
                 </div>
               </div>
 
@@ -352,30 +319,30 @@ Software Engineering Team`,
                           <td>{formatDate(submission.created_at)}</td>
                           <td className="dashboard-table-actions-cell">
                             <div className="dashboard-table-actions">
-                              <a
-                                href={buildReplyMailto(submission)}
-                                className="menu-item"
-                                onClick={() => {
-                                  if ((submission.status || 'new') === 'new') {
-                                    updateSubmissionStatus(submission, 'read')
-                                  }
-                                }}
-                              >
-                                Reply
-                              </a>
-                              <button
-                                type="button"
-                                className="menu-item"
-                                onClick={() =>
-                                  updateSubmissionStatus(
-                                    submission,
-                                    (submission.status || 'new') === 'new' ? 'read' : 'new',
-                                  )
-                                }
-                                disabled={statusSavingId === submission.id}
-                              >
-                                {(submission.status || 'new') === 'new' ? 'Mark as Read' : 'Mark as New'}
-                              </button>
+                              {manager ? (
+                                <a
+                                  href={buildReplyMailto(submission)}
+                                  className="menu-item"
+                                  onClick={() => {
+                                    if ((submission.status || 'new') === 'new') {
+                                      updateSubmissionStatus(submission, 'read')
+                                    }
+                                  }}
+                                >
+                                  Reply
+                                </a>
+                              ) : null}
+                              {inquiryStatuses.map((status) => (
+                                <button
+                                  key={status}
+                                  type="button"
+                                  className="menu-item"
+                                  onClick={() => updateSubmissionStatus(submission, status)}
+                                  disabled={statusSavingId === submission.id || submission.status === status}
+                                >
+                                  Mark {status}
+                                </button>
+                              ))}
                             </div>
                           </td>
                         </tr>
@@ -387,11 +354,13 @@ Software Engineering Team`,
             </section>
           </>
         ) : activeSection === 'projects' ? (
-          <AdminProjectsPanel />
+          <AdminProjectsPanel canManage={manager} />
         ) : activeSection === 'blogs' ? (
-          <AdminBlogsPanel />
+          <AdminBlogsPanel role={adminRole} />
+        ) : activeSection === 'audit' && canViewAuditLog(adminRole) ? (
+          <AdminAuditPanel />
         ) : (
-          <AdminCategoriesPanel />
+          <AdminCategoriesPanel canManage={manager} />
         )}
       </section>
     </main>

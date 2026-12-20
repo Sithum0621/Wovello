@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import supabase from '../supabaseClient'
 import { fetchBlogs } from '../lib/blogQueries'
 import { legacyBlogToHtml, richHtmlIsEmpty } from '../lib/blogRichHtml'
+import { canDeleteRecords, canPublishContent, isAdminAgent } from '../lib/adminRoles'
 import BlogRichEditor from './BlogRichEditor'
 
 const emptyForm = {
@@ -11,9 +12,13 @@ const emptyForm = {
   metaDescription: '',
   metaKeywords: '',
   ogImageUrl: '',
+  published: false,
 }
 
-function AdminBlogsPanel() {
+function AdminBlogsPanel({ role }) {
+  const canPublish = canPublishContent(role)
+  const canDelete = canDeleteRecords(role)
+  const agentOnly = isAdminAgent(role)
   const [blogs, setBlogs] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
@@ -27,7 +32,7 @@ function AdminBlogsPanel() {
 
   const load = useCallback(async () => {
     setLoading(true)
-    const { data, error: fetchError } = await fetchBlogs()
+    const { data, error: fetchError } = await fetchBlogs({ publishedOnly: false })
     if (fetchError) {
       setError(fetchError.message)
       setBlogs([])
@@ -44,7 +49,7 @@ function AdminBlogsPanel() {
 
   const startCreate = () => {
     setEditingId(null)
-    setForm(emptyForm)
+    setForm({ ...emptyForm, published: canPublish })
     setError('')
     setSuccess('')
     setShowForm(true)
@@ -59,6 +64,7 @@ function AdminBlogsPanel() {
       metaDescription: row.meta_description ?? '',
       metaKeywords: row.meta_keywords ?? '',
       ogImageUrl: row.og_image_url ?? '',
+      published: Boolean(row.published),
     })
     setError('')
     setSuccess('')
@@ -80,6 +86,7 @@ function AdminBlogsPanel() {
       meta_description: form.metaDescription.trim() || null,
       meta_keywords: form.metaKeywords.trim() || null,
       og_image_url: form.ogImageUrl.trim() || null,
+      published: agentOnly ? false : Boolean(form.published),
     }
     if (!payload.title) {
       setError('Please enter a blog title.')
@@ -95,6 +102,14 @@ function AdminBlogsPanel() {
     setSuccess('')
     let resultError = null
     if (editingId) {
+      if (agentOnly) {
+        const current = blogs.find((row) => row.id === editingId)
+        if (current?.published) {
+          setSubmitting(false)
+          setError('Agent accounts can only edit draft blog posts.')
+          return
+        }
+      }
       const { error: updateError } = await supabase.from('blogs').update(payload).eq('id', editingId)
       resultError = updateError
     } else {
@@ -114,6 +129,10 @@ function AdminBlogsPanel() {
   }
 
   const deleteBlog = async (row) => {
+    if (!canDelete) {
+      setError('Your role cannot delete blog posts.')
+      return
+    }
     const ok = window.confirm(`Delete blog “${row.title}”? This cannot be undone.`)
     if (!ok) return
     const { error: deleteError } = await supabase.from('blogs').delete().eq('id', row.id)
@@ -130,11 +149,11 @@ function AdminBlogsPanel() {
       <div className="dashboard-table-header dashboard-table-header-with-action">
         <div>
           <h2>Create Blog</h2>
-          <p>Publish and manage dynamic blog content.</p>
+          <p>{agentOnly ? 'Create draft posts for owner or admin review.' : 'Publish and manage dynamic blog content.'}</p>
         </div>
         {!showForm ? (
           <button type="button" className="dashboard-primary-btn" onClick={startCreate}>
-            Add blog
+            {agentOnly ? 'Add draft' : 'Add blog'}
           </button>
         ) : null}
       </div>
@@ -225,9 +244,25 @@ function AdminBlogsPanel() {
                 />
               </div>
 
+              {canPublish ? (
+                <div className="dashboard-field dashboard-field-checkbox">
+                  <input
+                    id="blog-published"
+                    type="checkbox"
+                    checked={form.published}
+                    onChange={(ev) => setField('published', ev.target.checked)}
+                  />
+                  <label htmlFor="blog-published">Published</label>
+                </div>
+              ) : (
+                <p className="dashboard-field-hint dashboard-field-span-2">
+                  This post will stay a draft until an owner or admin publishes it.
+                </p>
+              )}
+
               <div className="dashboard-form-actions dashboard-field-span-2">
                 <button type="submit" className="dashboard-primary-btn" disabled={submitting}>
-                  {submitting ? 'Saving…' : editingId ? 'Update blog' : 'Create blog'}
+                  {submitting ? 'Saving…' : editingId ? 'Update blog' : agentOnly ? 'Save draft' : 'Create blog'}
                 </button>
               </div>
             </div>
@@ -243,6 +278,7 @@ function AdminBlogsPanel() {
           <thead>
             <tr>
               <th>Title</th>
+              <th>Status</th>
               <th>Created</th>
               <th>Action</th>
             </tr>
@@ -250,13 +286,13 @@ function AdminBlogsPanel() {
           <tbody>
             {loading ? (
               <tr>
-                <td colSpan={3} className="dashboard-cell-muted">
+                <td colSpan={4} className="dashboard-cell-muted">
                   Loading blogs...
                 </td>
               </tr>
             ) : blogs.length === 0 ? (
               <tr>
-                <td colSpan={3} className="dashboard-cell-muted">
+                <td colSpan={4} className="dashboard-cell-muted">
                   No blog posts yet.
                 </td>
               </tr>
@@ -264,15 +300,22 @@ function AdminBlogsPanel() {
               blogs.map((row) => (
                 <tr key={row.id}>
                   <td>{row.title}</td>
+                  <td>{row.published ? 'Published' : 'Draft'}</td>
                   <td>{new Date(row.created_at).toLocaleString()}</td>
                   <td className="dashboard-table-actions-cell">
                     <div className="dashboard-table-actions">
-                      <button type="button" className="menu-item" onClick={() => startEdit(row)}>
-                        Edit
-                      </button>
-                      <button type="button" className="menu-item dashboard-action-delete" onClick={() => deleteBlog(row)}>
-                        Delete
-                      </button>
+                      {(!agentOnly || !row.published) ? (
+                        <button type="button" className="menu-item" onClick={() => startEdit(row)}>
+                          Edit
+                        </button>
+                      ) : (
+                        <span className="dashboard-cell-muted">View only</span>
+                      )}
+                      {canDelete ? (
+                        <button type="button" className="menu-item dashboard-action-delete" onClick={() => deleteBlog(row)}>
+                          Delete
+                        </button>
+                      ) : null}
                     </div>
                   </td>
                 </tr>

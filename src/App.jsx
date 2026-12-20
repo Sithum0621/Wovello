@@ -14,7 +14,7 @@ import supabase from './supabaseClient'
 
 function App() {
   const navigate = useNavigate()
-  const adminDisplayEmail = 'sithumpriyashan12@gmail.com'
+  const adminDisplayEmail = ''
 
   const handleSignOut = async () => {
     try {
