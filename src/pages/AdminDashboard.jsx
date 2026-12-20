@@ -8,9 +8,10 @@ import AdminInquiriesPanel from '../components/AdminInquiriesPanel'
 import AdminHomePanel from '../components/AdminHomePanel'
 import AdminContentQueuePanel from '../components/AdminContentQueuePanel'
 import AdminExportPanel from '../components/AdminExportPanel'
+import AdminSettingsPanel from '../components/AdminSettingsPanel'
 import wovelloLogoLight from '../assets/wovello-logo-light.png'
 import { fetchAdminProfile } from '../lib/adminProfile'
-import { allowedInquiryStatuses, canViewAuditLog, isAdminManager } from '../lib/adminRoles'
+import { allowedInquiryStatuses, canManageSettings, canViewAuditLog, isAdminManager } from '../lib/adminRoles'
 import { useSeo } from '../hooks/useSeo'
 import './AdminDashboard.css'
 
@@ -182,6 +183,15 @@ function AdminDashboard({ userEmail, onSignOut }) {
                 Audit
               </button>
             ) : null}
+            {canManageSettings(adminRole) ? (
+              <button
+                type="button"
+                className={`menu-item${activeSection === 'settings' ? ' menu-item-active' : ''}`}
+                onClick={() => setActiveSection('settings')}
+              >
+                Settings
+              </button>
+            ) : null}
           </nav>
         </div>
 
@@ -204,6 +214,7 @@ function AdminDashboard({ userEmail, onSignOut }) {
             submissions={submissions}
             inquiriesLoading={loading}
             onOpenSection={setActiveSection}
+            canOpenSettings={canManageSettings(adminRole)}
           />
         ) : activeSection === 'submissions' ? (
           <AdminInquiriesPanel
@@ -228,13 +239,8 @@ function AdminDashboard({ userEmail, onSignOut }) {
           <AdminContentQueuePanel role={adminRole} actorId={actorId} />
         ) : activeSection === 'export' ? (
           <AdminExportPanel role={adminRole} actorId={actorId} submissions={submissions} />
-        ) : activeSection === 'settings' ? (
-          <section className="dashboard-table-section">
-            <div className="dashboard-table-header">
-              <h2>Settings</h2>
-              <p>Social snapshot values are manual fields and will be editable by the owner.</p>
-            </div>
-          </section>
+        ) : activeSection === 'settings' && canManageSettings(adminRole) ? (
+          <AdminSettingsPanel role={adminRole} />
         ) : (
           <AdminCategoriesPanel canManage={manager} />
         )}

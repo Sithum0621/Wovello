@@ -15,7 +15,7 @@ function countByStatus(rows, status) {
   return rows.filter((row) => (row.status || 'new') === status).length
 }
 
-function AdminHomePanel({ submissions, inquiriesLoading, onOpenSection }) {
+function AdminHomePanel({ submissions, inquiriesLoading, onOpenSection, canOpenSettings }) {
   const reduceMotion = useReducedMotion()
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
@@ -23,11 +23,13 @@ function AdminHomePanel({ submissions, inquiriesLoading, onOpenSection }) {
   const [blogs, setBlogs] = useState({ published: 0, drafts: 0, latest: null })
   const [settings, setSettings] = useState(null)
   const [approvals, setApprovals] = useState({ posts: 0, replies: 0, queue: 0 })
+  const [weekAgoMs, setWeekAgoMs] = useState(0)
 
   useEffect(() => {
     const load = async () => {
       setLoading(true)
       setError('')
+      setWeekAgoMs(Date.now() - 7 * 24 * 60 * 60 * 1000)
 
       const [
         ongoingRes,
@@ -92,10 +94,9 @@ function AdminHomePanel({ submissions, inquiriesLoading, onOpenSection }) {
     load()
   }, [])
 
-  const weekAgoMs = Date.now() - 7 * 24 * 60 * 60 * 1000
   const recentInquiries = submissions.filter((row) => {
     const created = row.created_at ? new Date(row.created_at).getTime() : 0
-    return created >= weekAgoMs
+    return weekAgoMs > 0 && created >= weekAgoMs
   })
 
   const cards = [
@@ -138,7 +139,7 @@ function AdminHomePanel({ submissions, inquiriesLoading, onOpenSection }) {
     {
       key: 'social',
       title: 'Social snapshot',
-      section: 'settings',
+      section: canOpenSettings ? 'settings' : 'dashboard',
       body: loading
         ? 'Loading social snapshot…'
         : `Manual fields. Facebook followers: ${settings?.facebook_followers ?? 'not set'} · last post ${formatDate(settings?.facebook_last_post_date)}. Instagram followers: ${settings?.instagram_followers ?? 'not set'} · last post ${formatDate(settings?.instagram_last_post_date)}.`,
