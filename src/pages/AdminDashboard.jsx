@@ -7,6 +7,7 @@ import AdminAuditPanel from '../components/AdminAuditPanel'
 import AdminInquiriesPanel from '../components/AdminInquiriesPanel'
 import AdminHomePanel from '../components/AdminHomePanel'
 import AdminContentQueuePanel from '../components/AdminContentQueuePanel'
+import AdminExportPanel from '../components/AdminExportPanel'
 import wovelloLogoLight from '../assets/wovello-logo-light.png'
 import { fetchAdminProfile } from '../lib/adminProfile'
 import { allowedInquiryStatuses, canViewAuditLog, isAdminManager } from '../lib/adminRoles'
@@ -165,6 +166,13 @@ function AdminDashboard({ userEmail, onSignOut }) {
             >
               Content queue
             </button>
+            <button
+              type="button"
+              className={`menu-item${activeSection === 'export' ? ' menu-item-active' : ''}`}
+              onClick={() => setActiveSection('export')}
+            >
+              Export
+            </button>
             {canViewAuditLog(adminRole) ? (
               <button
                 type="button"
@@ -218,6 +226,8 @@ function AdminDashboard({ userEmail, onSignOut }) {
           <AdminCategoriesPanel canManage={manager} />
         ) : activeSection === 'queue' ? (
           <AdminContentQueuePanel role={adminRole} actorId={actorId} />
+        ) : activeSection === 'export' ? (
+          <AdminExportPanel role={adminRole} actorId={actorId} submissions={submissions} />
         ) : activeSection === 'settings' ? (
           <section className="dashboard-table-section">
             <div className="dashboard-table-header">
