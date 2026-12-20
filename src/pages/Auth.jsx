@@ -3,12 +3,20 @@ import { useNavigate } from 'react-router-dom'
 import { AnimatePresence, motion } from 'framer-motion'
 import supabase from '../supabaseClient.js'
 import { setAdminVerifiedSession } from '../auth/adminSession'
+import { useSeo } from '../hooks/useSeo'
 import './Auth.css'
 
 const RESEND_WAIT_SECONDS = 15
 const AUTHORIZED_ADMIN_EMAIL = 'sithumpriyashan12@gmail.com'
 
 function Auth() {
+  useSeo({
+    title: 'Admin Login',
+    description: 'Secure admin access for Wovello.',
+    path: '/login',
+    noIndex: true,
+  })
+
   const navigate = useNavigate()
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')

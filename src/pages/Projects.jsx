@@ -1,6 +1,7 @@
 import Navbar from '../components/Navbar'
 import Footer from '../components/Footer'
 import { motion } from 'framer-motion'
+import { useSeo } from '../hooks/useSeo'
 import './SubPages.css'
 
 const serviceCards = [
@@ -62,6 +63,14 @@ const serviceCards = [
 ]
 
 function Projects() {
+  useSeo({
+    title: 'Portfolio',
+    description:
+      'Explore Wovello capabilities across custom web architectures, AI automation, mobile products, and secure digital platforms.',
+    keywords: 'Wovello portfolio, software projects, web development, AI automation',
+    path: '/projects',
+  })
+
   return (
     <main className="subpage">
       <Navbar />

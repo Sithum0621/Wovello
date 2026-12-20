@@ -1,4 +1,5 @@
 import { Resend } from 'npm:resend@4.0.0'
+import { getAdminOtpFromEmail, getResendConfig } from '../_shared/resendConfig.ts'
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -18,8 +19,8 @@ Deno.serve(async (request) => {
   }
 
   try {
-    const resendApiKey = Deno.env.get('RESEND_API_KEY') || Deno.env.get('VITE_RESEND_API_KEY')
-    const fromEmail = 'Wovello Admin <admin@wovello.com>'
+    const { apiKey: resendApiKey } = getResendConfig()
+    const fromEmail = getAdminOtpFromEmail()
     if (!resendApiKey) {
       return new Response(JSON.stringify({ error: 'RESEND_API_KEY is not configured' }), {
         status: 500,

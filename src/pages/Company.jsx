@@ -1,9 +1,10 @@
-import { useEffect, useState } from 'react'
+import { useEffect } from 'react'
 import { useLocation } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import Navbar from '../components/Navbar'
 import Footer from '../components/Footer'
-import supabase from '../supabaseClient'
+import ProjectInquiryForm from '../components/ProjectInquiryForm'
+import { useSeo } from '../hooks/useSeo'
 import './Company.css'
 
 const sectionIn = {
@@ -13,14 +14,14 @@ const sectionIn = {
 
 function Company() {
   const location = useLocation()
-  const [formData, setFormData] = useState({
-    fullName: '',
-    email: '',
-    subject: '',
-    message: '',
+
+  useSeo({
+    title: 'About Wovello',
+    description:
+      'Learn about Wovello, our engineering approach, contact options, and policies for secure custom software delivery.',
+    keywords: 'Wovello company, about Wovello, contact Wovello, custom software company',
+    path: '/company',
   })
-  const [isSubmitting, setIsSubmitting] = useState(false)
-  const [submitStatus, setSubmitStatus] = useState({ type: '', message: '' })
 
   useEffect(() => {
     const id = location.hash?.replace('#', '')
@@ -34,64 +35,6 @@ function Company() {
       section.scrollIntoView({ behavior: 'smooth', block: 'start' })
     }
   }, [location.hash])
-
-  const handleInputChange = (event) => {
-    const { name, value } = event.target
-    setFormData((previous) => ({ ...previous, [name]: value }))
-  }
-
-  const isValidEmail = (email) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
-
-  const handleSubmit = async (event) => {
-    event.preventDefault()
-    setSubmitStatus({ type: '', message: '' })
-
-    if (!formData.fullName.trim() || !formData.email.trim() || !formData.message.trim()) {
-      setSubmitStatus({
-        type: 'error',
-        message: 'Please complete your name, email, and project brief before sending.',
-      })
-      return
-    }
-
-    if (!isValidEmail(formData.email)) {
-      setSubmitStatus({ type: 'error', message: 'Please enter a valid email address.' })
-      return
-    }
-
-    setIsSubmitting(true)
-    try {
-      const payload = {
-        fullName: formData.fullName.trim(),
-        email: formData.email.trim(),
-        subject: formData.subject.trim() || 'General Inquiry',
-        message: formData.message.trim(),
-      }
-
-      const { data, error } = await supabase.functions.invoke('contact-submit', {
-        body: payload,
-      })
-
-      if (error) throw error
-      if (data?.error) throw new Error(data.error)
-
-      setSubmitStatus({
-        type: 'success',
-        message: 'Message sent successfully. Our team will contact you shortly.',
-      })
-      setFormData({ fullName: '', email: '', subject: '', message: '' })
-    } catch (submitError) {
-      setSubmitStatus({
-        type: 'error',
-        message:
-          submitError instanceof Error
-            ? submitError.message
-            : 'Unable to send right now. Please try again in a moment.',
-      })
-    } finally {
-      setIsSubmitting(false)
-    }
-  }
 
   return (
     <main className="company-page">
@@ -111,8 +54,9 @@ function Company() {
           <p className="company-kicker">Company</p>
           <h1>About Wovello</h1>
           <p>
-            Wovello is a high-end software engineering firm building secure digital platforms,
-            AI-powered systems, and cloud-native products for ambitious organizations.
+            Wovello is a premium software engineering company that builds custom software, business
+            platforms, SaaS products, and AI-powered systems for growing businesses and decision
+            makers who need more than off-the-shelf tools.
           </p>
         </motion.div>
 
@@ -126,8 +70,8 @@ function Company() {
           >
             <h3>Vision</h3>
             <p>
-              To lead the next generation of software solutions by setting the standard for premium
-              digital engineering and product excellence.
+              To be a trusted engineering partner for companies building serious software products and
+              internal systems that scale with their operations.
             </p>
           </motion.article>
           <motion.article
@@ -139,20 +83,22 @@ function Company() {
           >
             <h3>Mission</h3>
             <p>
-              Deliver premium, secure, and high-performance software experiences that drive
-              measurable growth and long-term resilience for every client.
+              Understand business problems clearly, design the right architecture, and deliver
+              production-ready software teams can operate and grow with confidence.
             </p>
           </motion.article>
           <motion.article
-            className="company-card company-visual-card glass-company"
+            className="company-card glass-company"
             variants={sectionIn}
             initial="hidden"
             whileInView="visible"
             viewport={{ once: true, amount: 0.3 }}
           >
-            <h3>Innovation Visual</h3>
-            <div className="company-visual-orb" aria-hidden="true" />
-            <p>Abstract 3D-inspired system visualization placeholder.</p>
+            <h3>Approach</h3>
+            <p>
+              Business-first discovery, custom architecture, secure delivery, and long-term support—
+              without unsupported claims or one-size-fits-all templates.
+            </p>
           </motion.article>
         </div>
       </section>
@@ -165,62 +111,9 @@ function Company() {
           whileInView="visible"
           viewport={{ once: true, amount: 0.25 }}
         >
-          <h2>Contact Us</h2>
-          <p>Share your product brief and our team will respond with a strategic next step.</p>
-          <form className="company-contact-form" onSubmit={handleSubmit}>
-            <label htmlFor="company-name">Name</label>
-            <input
-              id="company-name"
-              name="fullName"
-              type="text"
-              placeholder="Your name"
-              value={formData.fullName}
-              onChange={handleInputChange}
-              required
-            />
-            <label htmlFor="company-email">Email</label>
-            <input
-              id="company-email"
-              name="email"
-              type="email"
-              placeholder="you@company.com"
-              value={formData.email}
-              onChange={handleInputChange}
-              required
-            />
-            <label htmlFor="company-subject">Subject</label>
-            <input
-              id="company-subject"
-              name="subject"
-              type="text"
-              placeholder="What would you like to discuss?"
-              value={formData.subject}
-              onChange={handleInputChange}
-            />
-            <label htmlFor="company-brief">Project Brief</label>
-            <textarea
-              id="company-brief"
-              name="message"
-              placeholder="Describe goals, scope, and timeline..."
-              value={formData.message}
-              onChange={handleInputChange}
-              required
-            />
-            <button type="submit" disabled={isSubmitting}>
-              {isSubmitting ? 'Sending...' : 'Send Message'}
-            </button>
-            {submitStatus.message ? (
-              <p
-                className={`company-form-feedback ${
-                  submitStatus.type === 'success' ? 'company-form-feedback-success' : 'company-form-feedback-error'
-                }`}
-                role="status"
-                aria-live="polite"
-              >
-                {submitStatus.message}
-              </p>
-            ) : null}
-          </form>
+          <h2>Start a Project</h2>
+          <p>Share your requirements and we will respond with a clear next step.</p>
+          <ProjectInquiryForm idPrefix="company" />
         </motion.div>
       </section>
 

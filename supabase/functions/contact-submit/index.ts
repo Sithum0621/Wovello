@@ -1,5 +1,6 @@
 import { createClient } from 'npm:@supabase/supabase-js@2.57.4'
 import { Resend } from 'npm:resend@4.0.0'
+import { getResendConfig } from '../_shared/resendConfig.ts'
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -89,10 +90,32 @@ Deno.serve(async (request) => {
       )
     }
 
-    const resendApiKey = Deno.env.get('RESEND_API_KEY') || Deno.env.get('VITE_RESEND_API_KEY')
-    const fromEmail = Deno.env.get('CONTACT_FROM_EMAIL') || 'Wovello <admin@wovello.com>'
+    const { apiKey: resendApiKey, fromEmail, notifyEmail } = getResendConfig()
     if (resendApiKey) {
       const resend = new Resend(resendApiKey)
+
+      if (notifyEmail) {
+        const { error: notifyError } = await resend.emails.send({
+          from: fromEmail,
+          to: [notifyEmail],
+          subject: `New contact: ${subject}`,
+          replyTo: email,
+          html: `
+            <div style="font-family:Inter,Segoe UI,Arial,sans-serif;background:#030712;color:#e5ecff;padding:24px;border-radius:12px;max-width:640px;">
+              <p style="margin:0 0 12px 0;font-size:13px;letter-spacing:0.08em;text-transform:uppercase;color:#9fb6dc;">Wovello Inbox</p>
+              <h2 style="margin:0 0 12px 0;font-size:20px;color:#f5f8ff;">New contact submission</h2>
+              <p style="margin:0 0 8px 0;color:#c8d3e8;"><strong>Name:</strong> ${sanitize(fullName)}</p>
+              <p style="margin:0 0 8px 0;color:#c8d3e8;"><strong>Email:</strong> ${sanitize(email)}</p>
+              <p style="margin:0 0 8px 0;color:#c8d3e8;"><strong>Subject:</strong> ${sanitize(subject)}</p>
+              <p style="margin:0;color:#d5e0f3;line-height:1.7;white-space:pre-wrap;">${sanitize(message)}</p>
+            </div>
+          `,
+        })
+        if (notifyError) {
+          console.error('Admin notify email failed:', notifyError)
+        }
+      }
+
       const { error: mailError } = await resend.emails.send({
         from: fromEmail,
         to: [email],

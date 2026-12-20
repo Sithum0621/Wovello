@@ -2,9 +2,10 @@ import { useEffect, useMemo, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import Navbar from '../components/Navbar'
 import Footer from '../components/Footer'
-import { fetchBlogById } from '../lib/blogQueries'
+import { fetchBlogById, getBlogSeo } from '../lib/blogQueries'
 import { sanitizeBlogHtml } from '../lib/sanitizeBlogHtml'
 import { legacyBlogToHtml } from '../lib/blogRichHtml'
+import { useSeo } from '../hooks/useSeo'
 import './SubPages.css'
 
 function BlogPost() {
@@ -12,6 +13,9 @@ function BlogPost() {
   const [blog, setBlog] = useState(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
+
+  const seo = useMemo(() => (blog ? getBlogSeo(blog, `/blog/${blog.id}`) : null), [blog])
+  useSeo(seo)
 
   useEffect(() => {
     let cancelled = false
@@ -52,7 +56,7 @@ function BlogPost() {
       <Navbar />
       <section className="subpage-main">
         <div className="mb-4">
-          <Link to="/blog" className="text-sm text-slate-300 hover:text-slate-100">
+          <Link to="/blog" className="text-sm font-semibold text-slate-600 hover:text-blue-600">
             ← Back to blogs
           </Link>
         </div>

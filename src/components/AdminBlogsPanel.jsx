@@ -7,6 +7,10 @@ import BlogRichEditor from './BlogRichEditor'
 const emptyForm = {
   title: '',
   bodyHtml: '',
+  metaTitle: '',
+  metaDescription: '',
+  metaKeywords: '',
+  ogImageUrl: '',
 }
 
 function AdminBlogsPanel() {
@@ -51,6 +55,10 @@ function AdminBlogsPanel() {
     setForm({
       title: row.title ?? '',
       bodyHtml: row.body_html?.trim() ? row.body_html : legacyBlogToHtml(row),
+      metaTitle: row.meta_title ?? '',
+      metaDescription: row.meta_description ?? '',
+      metaKeywords: row.meta_keywords ?? '',
+      ogImageUrl: row.og_image_url ?? '',
     })
     setError('')
     setSuccess('')
@@ -68,6 +76,10 @@ function AdminBlogsPanel() {
     const payload = {
       title: form.title.trim(),
       body_html: form.bodyHtml.trim() || null,
+      meta_title: form.metaTitle.trim() || null,
+      meta_description: form.metaDescription.trim() || null,
+      meta_keywords: form.metaKeywords.trim() || null,
+      og_image_url: form.ogImageUrl.trim() || null,
     }
     if (!payload.title) {
       setError('Please enter a blog title.')
@@ -156,6 +168,60 @@ function AdminBlogsPanel() {
                   value={form.bodyHtml}
                   onChange={(html) => setField('bodyHtml', html)}
                   disabled={submitting}
+                />
+              </div>
+
+              <div className="dashboard-field dashboard-field-span-2">
+                <p className="dashboard-seo-heading">SEO metadata</p>
+                <p className="dashboard-seo-hint">
+                  Optional. Used for search engines and social previews. Leave blank to fall back to
+                  the blog title.
+                </p>
+              </div>
+
+              <div className="dashboard-field dashboard-field-span-2">
+                <label htmlFor="blog-meta-title">Meta title</label>
+                <input
+                  id="blog-meta-title"
+                  type="text"
+                  value={form.metaTitle}
+                  onChange={(ev) => setField('metaTitle', ev.target.value)}
+                  placeholder="SEO title (defaults to blog title)"
+                  maxLength={70}
+                />
+              </div>
+
+              <div className="dashboard-field dashboard-field-span-2">
+                <label htmlFor="blog-meta-description">Meta description</label>
+                <textarea
+                  id="blog-meta-description"
+                  value={form.metaDescription}
+                  onChange={(ev) => setField('metaDescription', ev.target.value)}
+                  placeholder="Short summary for Google and social shares (about 150–160 characters)"
+                  rows={3}
+                  maxLength={180}
+                />
+              </div>
+
+              <div className="dashboard-field dashboard-field-span-2">
+                <label htmlFor="blog-meta-keywords">Meta keywords</label>
+                <input
+                  id="blog-meta-keywords"
+                  type="text"
+                  value={form.metaKeywords}
+                  onChange={(ev) => setField('metaKeywords', ev.target.value)}
+                  placeholder="software, engineering, react (comma-separated)"
+                />
+              </div>
+
+              <div className="dashboard-field dashboard-field-span-2">
+                <label htmlFor="blog-og-image">Social / OG image URL</label>
+                <input
+                  id="blog-og-image"
+                  type="url"
+                  value={form.ogImageUrl}
+                  onChange={(ev) => setField('ogImageUrl', ev.target.value)}
+                  placeholder="https://… (image shown when shared on social media)"
                 />
               </div>
 

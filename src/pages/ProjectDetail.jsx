@@ -1,11 +1,11 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import {
   fetchPublishedProjectBySlug,
-  hasUsableLiveLink,
   mapProjectForDetailPage,
 } from '../lib/projectQueries'
+import { useSeo } from '../hooks/useSeo'
 import './ProjectDetail.css'
 
 const sectionVariants = {
@@ -19,6 +19,18 @@ function ProjectDetail() {
   const [loading, setLoading] = useState(true)
   const [loadError, setLoadError] = useState('')
   const [isDemoModalOpen, setIsDemoModalOpen] = useState(false)
+
+  const seo = useMemo(() => {
+    if (!project) return null
+    return {
+      title: project.title,
+      description: project.tagline || project.problem || undefined,
+      image: project.image || undefined,
+      path: `/projects/${id}`,
+      type: 'article',
+    }
+  }, [project, id])
+  useSeo(seo)
 
   useEffect(() => {
     let cancelled = false
@@ -208,20 +220,9 @@ function ProjectDetail() {
         >
           <h2>Explore Case Study</h2>
           <div className="action-btn-row">
-            {hasUsableLiveLink(project.liveLink) ? (
-              <a
-                href={project.liveLink.trim()}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="detail-btn"
-              >
-                Live Preview
-              </a>
-            ) : (
-              <Link to="/coming-soon" className="detail-btn">
-                Live Preview
-              </Link>
-            )}
+            <Link to={`/coming-soon?project=${encodeURIComponent(project.id)}`} className="detail-btn">
+              Demo
+            </Link>
             {project.detailsLink ? (
               <a href={project.detailsLink} target="_blank" rel="noopener noreferrer" className="detail-btn">
                 External case study

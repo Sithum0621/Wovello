@@ -1,0 +1,200 @@
+.company-page,
+.subpage,
+.legal-page,
+.project-detail-page {
+  background: #f8fafc !important;
+  color: #0f172a !important;
+}
+
+.company-page .company-mesh,
+.project-detail-page::before,
+.project-detail-page::after {
+  display: none;
+}
+
+.company-kicker,
+.subpage-kicker,
+.legal-kicker,
+.project-detail-kicker {
+  color: #2563eb !important;
+}
+
+.company-intro p,
+.company-card p,
+.company-contact-wrap > p,
+.company-legal-content,
+.subpage-heading p,
+.subpage-card p,
+.subpage-feedback-muted,
+.blog-post-card p,
+.blog-rich-body,
+.blog-rich-body p,
+.legal-header p,
+.project-detail-lead,
+.project-detail-copy {
+  color: #475569 !important;
+}
+
+.glass-company,
+.subpage-card,
+.blog-post-card,
+.contact-form-card,
+.contact-info-card,
+.map-card,
+.legal-panel,
+.project-detail-card {
+  background: #ffffff !important;
+  border-color: #e2e8f0 !important;
+  box-shadow: 0 10px 24px rgba(15, 23, 42, 0.05) !important;
+}
+
+.subpage-card:has(.subpage-card-media) {
+  background: #0f172a !important;
+}
+
+.subpage-card-overlay {
+  background: linear-gradient(to top, rgba(15, 23, 42, 0.92), rgba(15, 23, 42, 0.42) 52%, rgba(15, 23, 42, 0.28)) !important;
+}
+
+.blog-post-card h1,
+.blog-post-card h2,
+.blog-rich-body h1,
+.blog-rich-body h2,
+.blog-rich-body h3,
+.company-legal-content h3 {
+  color: #0f172a !important;
+}
+
+.subpage-card h3 {
+  color: #0f172a !important;
+}
+
+.subpage-card p {
+  color: #475569 !important;
+}
+
+.subpage-card:has(.subpage-card-media) h3 {
+  color: #f8fafc !important;
+}
+
+.subpage-card:has(.subpage-card-media) p {
+  color: #e2e8f0 !important;
+}
+
+.subpage-card:hover {
+  border-color: #c7d2fe !important;
+  box-shadow: 0 16px 30px rgba(15, 23, 42, 0.08) !important;
+}
+
+.company-contact-form label,
+.contact-form label {
+  color: #0f172a !important;
+}
+
+.company-contact-form input,
+.company-contact-form textarea,
+.contact-form input,
+.contact-form textarea {
+  color: #0f172a !important;
+  background: #ffffff !important;
+  border-color: #cbd5e1 !important;
+}
+
+.company-contact-form button,
+.contact-form button {
+  background: linear-gradient(135deg, #2563eb, #7c3aed) !important;
+  color: #ffffff !important;
+  border: 0 !important;
+}
+
+.company-form-feedback-success {
+  color: #047857 !important;
+}
+
+.company-form-feedback-error,
+.subpage-feedback-error {
+  color: #b91c1c !important;
+}
+
+.subpage a.text-slate-300,
+.subpage .text-slate-300 {
+  color: #334155 !important;
+}
+
+.subpage a.text-slate-300:hover,
+.subpage .hover\:text-slate-100:hover {
+  color: #2563eb !important;
+}
+
+.demo-page-title,
+.demo-page-open a {
+  color: #0f172a !important;
+}
+
+.demo-page-hint,
+.demo-page-nav,
+.demo-page-nav a {
+  color: #475569 !important;
+}
+
+.project-detail-page .glass-panel,
+.project-detail-page .problem-solution-card,
+.project-detail-page .feature-card,
+.project-detail-page .architecture-block,
+.project-detail-page .results-block,
+.project-detail-page .walkthrough-media,
+.project-detail-page .demo-modal {
+  background: #ffffff !important;
+  border-color: #e2e8f0 !important;
+  box-shadow: 0 10px 24px rgba(15, 23, 42, 0.05) !important;
+}
+
+.project-detail-page .back-home-link,
+.project-detail-page .detail-btn {
+  color: #0f172a !important;
+  background: #ffffff !important;
+  border-color: #cbd5e1 !important;
+}
+
+.project-detail-page .detail-btn:hover,
+.project-detail-page .back-home-link:hover {
+  border-color: #2563eb !important;
+  color: #2563eb !important;
+  background: #ffffff !important;
+}
+
+.project-detail-page h1,
+.project-detail-page h2,
+.project-detail-page h3,
+.project-detail-page .feature-icon {
+  color: #0f172a !important;
+}
+
+.project-detail-page .project-detail-loading,
+.project-detail-page .project-tagline,
+.project-detail-page .problem-solution-card p,
+.project-detail-page .feature-card p,
+.project-detail-page .architecture-block ul,
+.project-detail-page .results-block ul,
+.project-detail-page .walkthrough-media p,
+.project-detail-page .demo-modal p,
+.project-detail-page .project-missing p {
+  color: #475569 !important;
+}
+
+.project-detail-page .project-category {
+  color: #2563eb !important;
+}
+
+.project-detail-page .confidentiality-tag,
+.project-detail-page .tech-badge {
+  color: #1e3a8a !important;
+  background: #eff6ff !important;
+  border-color: #bfdbfe !important;
+}
+
+.project-detail-page .walkthrough-placeholder {
+  color: #334155 !important;
+  border-color: #cbd5e1 !important;
+  background: #f8fafc !important;
+}

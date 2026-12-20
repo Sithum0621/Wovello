@@ -32,7 +32,7 @@ function App() {
       <Route path="/" element={<Home />} />
       <Route path="/blog" element={<Blog />} />
       <Route path="/blog/:id" element={<BlogPost />} />
-      <Route path="/services" element={<Navigate to="/blog" replace />} />
+      <Route path="/services" element={<Navigate to="/#services" replace />} />
       <Route path="/projects" element={<Projects />} />
       <Route path="/projects/:id" element={<ProjectDetail />} />
       <Route path="/coming-soon" element={<ComingSoon />} />

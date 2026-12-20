@@ -409,15 +409,19 @@ function AdminProjectsPanel() {
               </div>
               <div className="dashboard-form-grid-row--4">
                 <div className="dashboard-field">
-                  <label htmlFor="project-live-link">Live link</label>
+                  <label htmlFor="project-live-link">Demo URL (Live link)</label>
                   <input
                     id="project-live-link"
                     type="url"
                     value={form.liveLink}
                     onChange={(ev) => setField('liveLink', ev.target.value)}
-                    placeholder="https://…"
+                    placeholder="https://www.wovello.com"
                     autoComplete="off"
                   />
+                  <p className="dashboard-field-hint">
+                    Used on the Demo page — loads your project inside the PC/mobile preview so visitors
+                    can click and scroll.
+                  </p>
                 </div>
                 <div className="dashboard-field">
                   <label htmlFor="project-details-link">Details link</label>

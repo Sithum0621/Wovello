@@ -3,9 +3,17 @@ import supabase from '../supabaseClient'
 import AdminProjectsPanel from '../components/AdminProjectsPanel'
 import AdminCategoriesPanel from '../components/AdminCategoriesPanel'
 import AdminBlogsPanel from '../components/AdminBlogsPanel'
-import wovelloLogo from '../assets/wovello-logo.png'
+import wovelloLogoMark from '../assets/wovello-logo-mark.png'
+import { useSeo } from '../hooks/useSeo'
 
 function AdminDashboard({ userEmail, onSignOut }) {
+  useSeo({
+    title: 'Admin Dashboard',
+    description: 'Wovello admin dashboard.',
+    path: '/admin',
+    noIndex: true,
+  })
+
   const [activeSection, setActiveSection] = useState('dashboard')
   const [submissions, setSubmissions] = useState([])
   const [loading, setLoading] = useState(true)
@@ -171,11 +179,11 @@ Software Engineering Team`,
         <div className="dashboard-sidebar-top">
           <div className="dashboard-brand-wrap">
             <img
-              src={wovelloLogo}
+              src={wovelloLogoMark}
               alt=""
               className="dashboard-brand-mark"
-              width={36}
-              height={36}
+              width={40}
+              height={40}
               decoding="async"
             />
             <div>

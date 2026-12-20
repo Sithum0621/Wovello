@@ -1,5 +1,6 @@
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
 @import 'tailwindcss';
+@import './pages/marketing-light.css';
 
 :root {
   --wovello-bg: #080f1a;
@@ -34,6 +35,36 @@ body {
   letter-spacing: -0.01em;
   color: var(--wovello-text);
   background: var(--wovello-bg);
+}
+
+body:has(.home-page),
+body:has(.company-page),
+body:has(.subpage),
+body:has(.legal-page),
+body:has(.project-detail-page) {
+  color: #0f172a;
+  background: #f8fafc;
+}
+
+/* Embedded inside demo device iframes (?embed=1&device=…) */
+html.embed-mode body {
+  overflow-x: hidden;
+}
+
+html.embed-mode-mobile .home-page {
+  padding-inline: 16px;
+}
+
+html.embed-mode-mobile .hero-section {
+  margin-top: 24px;
+}
+
+html.embed-mode .subpage {
+  padding-inline: 16px;
+}
+
+html.embed-mode .subpage-main {
+  margin-top: 20px;
 }
 
 html {
@@ -112,8 +143,8 @@ body {
 
 .dashboard-brand-mark {
   display: block;
-  width: 36px;
-  height: 36px;
+  width: 40px;
+  height: 40px;
   object-fit: contain;
 }
 
@@ -502,6 +533,22 @@ body {
   }
 }
 
+.dashboard-seo-heading {
+  margin: 8px 0 4px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #b8cff0;
+}
+
+.dashboard-seo-hint {
+  margin: 0 0 4px;
+  font-size: 0.82rem;
+  line-height: 1.45;
+  color: #7f96b8;
+}
+
 .dashboard-field label {
   display: block;
   font-size: 0.72rem;
@@ -533,6 +580,16 @@ body {
 
 .dashboard-field input::placeholder {
   color: #6b7f9e;
+}
+
+.dashboard-field-hint {
+  margin: 6px 0 0;
+  font-size: 0.78rem;
+  line-height: 1.45;
+  color: #6f88aa;
+  text-transform: none;
+  letter-spacing: normal;
+  font-weight: 400;
 }
 
 .dashboard-field input:focus,

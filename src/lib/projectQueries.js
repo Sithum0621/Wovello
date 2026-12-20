@@ -111,7 +111,34 @@ export function mapProjectForHomeCard(row) {
     image: row.image_url ?? '',
     techStack: Array.isArray(row.tags) && row.tags.length > 0 ? row.tags : row.tech_stack ?? [],
     liveLink: row.live_link ?? '',
+    status: row.status === 'completed' ? 'completed' : 'ongoing',
+    sortOrder: Number.isFinite(row.sort_order) ? row.sort_order : 999,
   }
+}
+
+/**
+ * Homepage showcase: merge published ongoing + completed (no empty-state filler).
+ * @param {{ completedLimit?: number | null }} [options]
+ */
+export async function fetchHomeFeaturedProjects(options = {}) {
+  const { completedLimit = null } = options
+  const [ongoingRes, completedRes] = await Promise.all([
+    fetchPublishedProjects({ status: 'ongoing' }),
+    fetchPublishedProjects({ status: 'completed', limit: completedLimit }),
+  ])
+
+  if (ongoingRes.error && completedRes.error) {
+    return { data: [], error: ongoingRes.error }
+  }
+
+  const ongoing = (ongoingRes.data ?? []).map(mapProjectForHomeCard)
+  const completed = (completedRes.data ?? []).map(mapProjectForHomeCard)
+  const data = [...ongoing, ...completed].sort((a, b) => {
+    if (a.status !== b.status) return a.status === 'ongoing' ? -1 : 1
+    return (a.sortOrder ?? 999) - (b.sortOrder ?? 999)
+  })
+
+  return { data, error: ongoingRes.error || completedRes.error || null }
 }
 
 export function mapProjectForDetailPage(row) {

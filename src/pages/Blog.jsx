@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import Navbar from '../components/Navbar'
 import Footer from '../components/Footer'
 import { fetchBlogs } from '../lib/blogQueries'
+import { useSeo } from '../hooks/useSeo'
 import './SubPages.css'
 
 function getTextExcerpt(blog) {
@@ -37,6 +38,14 @@ function Blog() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [visibleCount, setVisibleCount] = useState(INITIAL_VISIBLE_BLOGS)
+
+  useSeo({
+    title: 'Wovello Blogs',
+    description:
+      'Explore practical engineering insights, product strategy perspectives, and technology guidance from the Wovello team.',
+    keywords: 'Wovello blog, software engineering, product strategy, technology insights',
+    path: '/blog',
+  })
 
   useEffect(() => {
     let cancelled = false
@@ -86,7 +95,7 @@ function Blog() {
               to={`/blog/${blog.id}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="overflow-hidden rounded-2xl border border-slate-700/50 bg-slate-950/65 shadow-[0_20px_60px_rgba(2,6,23,0.35)] transition hover:-translate-y-1 hover:border-blue-400/45"
+              className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-[0_10px_24px_rgba(15,23,42,0.05)] transition hover:-translate-y-1 hover:border-blue-300"
               key={blog.id}
             >
               {getMainImage(blog) ? (
@@ -99,8 +108,8 @@ function Blog() {
                 />
               ) : null}
               <div className="flex flex-col gap-3 p-4">
-                <h2 className="text-xl font-semibold leading-tight text-slate-100">{blog.title}</h2>
-                <p className="text-sm leading-6 text-slate-300">{getTextExcerpt(blog)}</p>
+                <h2 className="text-xl font-semibold leading-tight text-slate-900">{blog.title}</h2>
+                <p className="text-base leading-7 text-slate-600">{getTextExcerpt(blog)}</p>
               </div>
             </Link>
           ))}
@@ -110,7 +119,7 @@ function Blog() {
           <div className="mt-8 flex justify-center">
             <button
               type="button"
-              className="rounded-xl border border-slate-600/70 bg-slate-900/85 px-5 py-2.5 text-sm font-semibold text-slate-100 transition hover:border-blue-400/55 hover:bg-slate-800/90"
+              className="rounded-xl border border-slate-300 bg-white px-5 py-2.5 text-sm font-semibold text-slate-900 transition hover:border-blue-400 hover:text-blue-600"
               onClick={() => setVisibleCount((prev) => Math.min(prev + LOAD_MORE_STEP, blogs.length))}
             >
               Load More
