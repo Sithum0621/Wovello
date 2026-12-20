@@ -5,6 +5,7 @@ import AdminCategoriesPanel from '../components/AdminCategoriesPanel'
 import AdminBlogsPanel from '../components/AdminBlogsPanel'
 import AdminAuditPanel from '../components/AdminAuditPanel'
 import AdminInquiriesPanel from '../components/AdminInquiriesPanel'
+import AdminHomePanel from '../components/AdminHomePanel'
 import wovelloLogoLight from '../assets/wovello-logo-light.png'
 import { fetchAdminProfile } from '../lib/adminProfile'
 import { allowedInquiryStatuses, canViewAuditLog, isAdminManager } from '../lib/adminRoles'
@@ -23,12 +24,9 @@ function AdminDashboard({ userEmail, onSignOut }) {
   const [submissions, setSubmissions] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
-  const [totalCount, setTotalCount] = useState(0)
   const [adminName, setAdminName] = useState('')
   const [adminRole, setAdminRole] = useState('')
   const [actorId, setActorId] = useState('')
-  const [ongoingProjectsCount, setOngoingProjectsCount] = useState(0)
-  const [completedProjectsCount, setCompletedProjectsCount] = useState(0)
   const [statusSavingId, setStatusSavingId] = useState(null)
 
   const manager = isAdminManager(adminRole)
@@ -43,13 +41,11 @@ function AdminDashboard({ userEmail, onSignOut }) {
     if (fetchError || data?.error) {
       setError(data?.error || 'Unable to load submissions right now.')
       setSubmissions([])
-      setTotalCount(0)
       setLoading(false)
       return
     }
 
     setSubmissions(data?.submissions ?? [])
-    setTotalCount(Number.isFinite(data?.totalCount) ? data.totalCount : 0)
     setLoading(false)
   }
 
@@ -70,25 +66,6 @@ function AdminDashboard({ userEmail, onSignOut }) {
 
     fetchAdmin()
   }, [userEmail])
-
-  useEffect(() => {
-    const fetchProjectStatusCounts = async () => {
-      const [{ count: ongoingCount }, { count: completedCount }] = await Promise.all([
-        supabase
-          .from('projects')
-          .select('id', { count: 'exact', head: true })
-          .eq('status', 'ongoing'),
-        supabase
-          .from('projects')
-          .select('id', { count: 'exact', head: true })
-          .eq('status', 'completed'),
-      ])
-      setOngoingProjectsCount(Number.isFinite(ongoingCount) ? ongoingCount : 0)
-      setCompletedProjectsCount(Number.isFinite(completedCount) ? completedCount : 0)
-    }
-
-    fetchProjectStatusCounts()
-  }, [activeSection])
 
   useEffect(() => {
     fetchSubmissions()
@@ -207,24 +184,11 @@ function AdminDashboard({ userEmail, onSignOut }) {
         </header>
 
         {activeSection === 'dashboard' ? (
-          <div className="dashboard-cards">
-            <article className="dashboard-card">
-              <h2>Total Submissions</h2>
-              <p>{totalCount} contact inquiries received.</p>
-            </article>
-            <article className="dashboard-card">
-              <h2>Total Ongoing Projects</h2>
-              <p>{ongoingProjectsCount} projects are currently in progress.</p>
-            </article>
-            <article className="dashboard-card">
-              <h2>Total Completed Projects</h2>
-              <p>{completedProjectsCount} projects have been completed.</p>
-            </article>
-            <article className="dashboard-card">
-              <h2>Portal Security</h2>
-              <p>Access is granted from admin_profiles roles, with server-side checks on inquiries.</p>
-            </article>
-          </div>
+          <AdminHomePanel
+            submissions={submissions}
+            inquiriesLoading={loading}
+            onOpenSection={setActiveSection}
+          />
         ) : activeSection === 'submissions' ? (
           <AdminInquiriesPanel
             role={adminRole}
@@ -242,6 +206,22 @@ function AdminDashboard({ userEmail, onSignOut }) {
           <AdminBlogsPanel role={adminRole} />
         ) : activeSection === 'audit' && canViewAuditLog(adminRole) ? (
           <AdminAuditPanel />
+        ) : activeSection === 'categories' ? (
+          <AdminCategoriesPanel canManage={manager} />
+        ) : activeSection === 'queue' ? (
+          <section className="dashboard-table-section">
+            <div className="dashboard-table-header">
+              <h2>Approvals</h2>
+              <p>Draft posts, replies, and queue items waiting for review.</p>
+            </div>
+          </section>
+        ) : activeSection === 'settings' ? (
+          <section className="dashboard-table-section">
+            <div className="dashboard-table-header">
+              <h2>Settings</h2>
+              <p>Social snapshot values are manual fields and will be editable by the owner.</p>
+            </div>
+          </section>
         ) : (
           <AdminCategoriesPanel canManage={manager} />
         )}
