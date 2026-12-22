@@ -1,13 +1,20 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { AnimatePresence, motion } from 'framer-motion'
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import supabase from '../supabaseClient.js'
 import { setAdminVerifiedSession } from '../auth/adminSession'
+import { fetchAdminProfile } from '../lib/adminProfile'
+import {
+  AGENT_SKIPS_EMAIL_OTP,
+  MIN_AGENT_PASSWORD_LENGTH,
+  isAdminAgent,
+  isAdminManager,
+} from '../lib/adminRoles'
 import { useSeo } from '../hooks/useSeo'
+import wovelloLogoLight from '../assets/wovello-logo-light.png'
 import './Auth.css'
 
 const RESEND_WAIT_SECONDS = 15
-const AUTHORIZED_ADMIN_EMAIL = 'sithumpriyashan12@gmail.com'
 
 function Auth() {
   useSeo({
@@ -18,6 +25,7 @@ function Auth() {
   })
 
   const navigate = useNavigate()
+  const reduceMotion = useReducedMotion()
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [loading, setLoading] = useState(false)
@@ -27,9 +35,17 @@ function Auth() {
   const [otpInput, setOtpInput] = useState('')
   const [countdown, setCountdown] = useState(0)
   const [otpInfo, setOtpInfo] = useState('')
-  const otpReceiverEmail = 'sithumpriyashan12@gmail.com'
+  const [otpReceiverEmail, setOtpReceiverEmail] = useState('')
 
   const canResend = useMemo(() => countdown === 0 && step === 'otp' && !loading, [countdown, step, loading])
+  const motionProps = reduceMotion
+    ? { initial: false, animate: { opacity: 1, y: 0 }, exit: { opacity: 1, y: 0 } }
+    : {
+        initial: { opacity: 0, y: 14 },
+        animate: { opacity: 1, y: 0 },
+        exit: { opacity: 0, y: -12 },
+        transition: { duration: 0.24 },
+      }
 
   useEffect(() => {
     if (countdown <= 0) {
@@ -43,14 +59,20 @@ function Auth() {
 
   const generateOtp = () => `${Math.floor(100000 + Math.random() * 900000)}`
 
-  const sendOtp = async (code) => {
-    if (!otpReceiverEmail) {
+  const rejectAccess = async (message) => {
+    await supabase.auth.signOut()
+    setError(message)
+    setLoading(false)
+  }
+
+  const sendOtp = async (code, toEmail) => {
+    if (!toEmail) {
       throw new Error('Secure login is temporarily unavailable. Please contact support.')
     }
 
     const { data, error: invokeError } = await supabase.functions.invoke('send-admin-otp', {
       body: {
-        to: otpReceiverEmail,
+        to: toEmail,
         subject: 'Wovello Admin Verification Code',
         code,
       },
@@ -74,14 +96,21 @@ function Auth() {
     }
   }
 
-  const moveToOtpStep = async () => {
+  const moveToOtpStep = async (receiverEmail) => {
     const generated = generateOtp()
-    await sendOtp(generated)
+    await sendOtp(generated, receiverEmail)
+    setOtpReceiverEmail(receiverEmail)
     setOtpCode(generated)
     setOtpInput('')
     setStep('otp')
     setCountdown(RESEND_WAIT_SECONDS)
-    setOtpInfo(`Verification code sent to ${otpReceiverEmail}.`)
+    setOtpInfo(`Verification code sent to ${receiverEmail}.`)
+  }
+
+  const finishLogin = () => {
+    setAdminVerifiedSession()
+    setLoading(false)
+    navigate('/admin', { replace: true })
   }
 
   const handleSubmit = async (event) => {
@@ -93,11 +122,6 @@ function Auth() {
     try {
       if (step === 'credentials') {
         const normalizedEmail = email.trim().toLowerCase()
-        if (normalizedEmail !== AUTHORIZED_ADMIN_EMAIL) {
-          setError('Unauthorized admin account.')
-          setLoading(false)
-          return
-        }
 
         const { data, error: authError } = await supabase.auth.signInWithPassword({
           email: normalizedEmail,
@@ -110,33 +134,35 @@ function Auth() {
           return
         }
 
-        const { data: profile, error: profileError } = await supabase
-          .from('admin_profiles')
-          .select('id, email, role')
-          .eq('email', AUTHORIZED_ADMIN_EMAIL)
-          .maybeSingle()
+        const { profile, error: profileError } = await fetchAdminProfile(data.user)
+        if (profileError) {
+          await rejectAccess('Admin profile lookup failed. Please try again or contact the owner.')
+          return
+        }
+        if (!profile || !profile.role) {
+          await rejectAccess('No admin profile found for this account. Access denied.')
+          return
+        }
 
-        if (profileError || !profile) {
-          console.error('Admin profile lookup failed:', {
-            table: 'admin_profiles',
-            expectedEmail: AUTHORIZED_ADMIN_EMAIL,
-            authUserId: data?.user?.id ?? null,
-            authUserEmail: data?.user?.email ?? null,
-            profileError,
-            profile,
-          })
-
-          // Temporary testing bypass requested by user:
-          // allow OTP flow for the authorized admin identity even if profile fetch is flaky.
-          if (normalizedEmail !== AUTHORIZED_ADMIN_EMAIL) {
-            await supabase.auth.signOut()
-            setError('Admin profile not found. Please contact support.')
-            setLoading(false)
+        if (isAdminAgent(profile.role)) {
+          if (password.length < MIN_AGENT_PASSWORD_LENGTH) {
+            await rejectAccess(
+              `Agent accounts must use a password of at least ${MIN_AGENT_PASSWORD_LENGTH} characters.`,
+            )
+            return
+          }
+          if (AGENT_SKIPS_EMAIL_OTP) {
+            finishLogin()
             return
           }
         }
 
-        await moveToOtpStep()
+        if (!isAdminManager(profile.role) && !isAdminAgent(profile.role)) {
+          await rejectAccess('This account does not have a supported admin role.')
+          return
+        }
+
+        await moveToOtpStep(data.user.email || normalizedEmail)
         setLoading(false)
         return
       }
@@ -147,9 +173,7 @@ function Auth() {
         return
       }
 
-      setAdminVerifiedSession()
-      setLoading(false)
-      navigate('/admin', { replace: true })
+      finishLogin()
     } catch (submissionError) {
       setError(submissionError?.message || 'Something went wrong. Please try again.')
       setLoading(false)
@@ -163,7 +187,7 @@ function Auth() {
     setOtpInfo('')
     try {
       const generated = generateOtp()
-      await sendOtp(generated)
+      await sendOtp(generated, otpReceiverEmail)
       setOtpCode(generated)
       setCountdown(RESEND_WAIT_SECONDS)
       setOtpInfo(`New verification code sent to ${otpReceiverEmail}.`)
@@ -178,26 +202,19 @@ function Auth() {
     <main className="auth-page">
       <section className="auth-panel" aria-label="Wovello Authentication">
         <div className="auth-header">
-          <p className="auth-brand">WOVELLO</p>
-          <span className="auth-tag">Software Company Portal</span>
+          <img src={wovelloLogoLight} alt="Wovello" className="auth-logo" width={150} height={34} />
+          <span className="auth-tag">Admin portal</span>
         </div>
 
         <h1>Admin Sign In</h1>
         <p className="auth-caption">
-          Secure two-step verification for authorized Wovello administrators only.
+          Owner and admin accounts use email verification. Agent accounts sign in with a long password.
         </p>
 
         <form className="auth-form" onSubmit={handleSubmit}>
           <AnimatePresence mode="wait">
             {step === 'credentials' ? (
-              <motion.div
-                key="credentials-step"
-                initial={{ opacity: 0, y: 14 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -12 }}
-                transition={{ duration: 0.24 }}
-                className="auth-step"
-              >
+              <motion.div key="credentials-step" className="auth-step" {...motionProps}>
                 <label htmlFor="email">Email</label>
                 <input
                   id="email"
@@ -221,18 +238,11 @@ function Auth() {
                 />
 
                 <button type="submit" disabled={loading}>
-                  {loading ? 'Checking credentials...' : 'Continue to Verification'}
+                  {loading ? 'Checking credentials...' : 'Continue'}
                 </button>
               </motion.div>
             ) : (
-              <motion.div
-                key="otp-step"
-                initial={{ opacity: 0, y: 14 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -12 }}
-                transition={{ duration: 0.24 }}
-                className="auth-step"
-              >
+              <motion.div key="otp-step" className="auth-step" {...motionProps}>
                 <label htmlFor="otp-code">Verification Code</label>
                 <input
                   id="otp-code"

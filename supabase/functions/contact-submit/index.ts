@@ -76,6 +76,7 @@ Deno.serve(async (request) => {
         subject,
         message,
         status: 'new',
+        source: 'website',
       },
     ])
     if (insertError) {

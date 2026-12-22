@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import supabase from '../supabaseClient'
 import { slugifySlug } from '../lib/projectQueries'
 
-function AdminCategoriesPanel() {
+function AdminCategoriesPanel({ canManage = true }) {
   const [categories, setCategories] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
@@ -33,6 +33,10 @@ function AdminCategoriesPanel() {
 
   const handleAddCategory = async (e) => {
     e.preventDefault()
+    if (!canManage) {
+      setError('Your role cannot manage categories.')
+      return
+    }
     const trimmedName = name.trim()
     const slugRaw = slugInput.trim()
     const slug = slugRaw || slugifySlug(trimmedName)
@@ -82,9 +86,10 @@ function AdminCategoriesPanel() {
     <section className="dashboard-table-section">
       <div className="dashboard-table-header">
         <h2>Categories</h2>
-        <p>Manage available project categories.</p>
+        <p>{canManage ? 'Manage available project categories.' : 'View project categories. Changes require an owner or admin.'}</p>
       </div>
 
+      {canManage ? (
       <div className="dashboard-add-panel">
         <h3>Add new category</h3>
         <form className="dashboard-add-form" onSubmit={handleAddCategory}>
@@ -119,6 +124,7 @@ function AdminCategoriesPanel() {
           </div>
         </form>
       </div>
+      ) : null}
 
       {error ? <p className="dashboard-feedback dashboard-feedback-error">{error}</p> : null}
       {success ? <p className="dashboard-feedback-success">{success}</p> : null}

@@ -80,7 +80,7 @@ function rowToFormState(row) {
   }
 }
 
-function AdminProjectsPanel() {
+function AdminProjectsPanel({ canManage = true }) {
   const [projects, setProjects] = useState([])
   const [categories, setCategories] = useState([])
   const [loading, setLoading] = useState(true)
@@ -139,6 +139,10 @@ function AdminProjectsPanel() {
   }
 
   const toggleStatus = async (row) => {
+    if (!canManage) {
+      setError('Your role can view projects, but cannot change them.')
+      return
+    }
     const nextStatus = row.status === 'completed' ? 'ongoing' : 'completed'
     const ok = window.confirm('Are you sure you want to change the status?')
     if (!ok) return
@@ -151,6 +155,10 @@ function AdminProjectsPanel() {
   }
 
   const deleteProject = async (row) => {
+    if (!canManage) {
+      setError('Your role cannot delete projects.')
+      return
+    }
     const ok = window.confirm(`Delete “${row.title}”? This cannot be undone.`)
     if (!ok) return
     setSuccess('')
@@ -166,6 +174,10 @@ function AdminProjectsPanel() {
 
   const handleAddProject = async (e) => {
     e.preventDefault()
+    if (!canManage) {
+      setError('Your role cannot create or edit projects.')
+      return
+    }
     const trimmedTitle = form.title.trim()
     const slugRaw = form.slugInput.trim()
     const slug = slugRaw || slugifySlug(trimmedTitle)
@@ -284,9 +296,9 @@ function AdminProjectsPanel() {
       <div className="dashboard-table-header dashboard-table-header-with-action">
         <div>
           <h2>Portfolio Projects</h2>
-          <p>Manage project statuses and content.</p>
+          <p>{canManage ? 'Manage project statuses and content.' : 'View portfolio projects. Changes require an owner or admin.'}</p>
         </div>
-        {!showAddForm ? (
+        {canManage && !showAddForm ? (
           <button type="button" className="dashboard-primary-btn" onClick={openAddProduct}>
             Add product
           </button>
@@ -615,17 +627,21 @@ function AdminProjectsPanel() {
                     <td>{row.slug}</td>
                     <td>{row.status === 'completed' ? 'Completed' : 'Ongoing'}</td>
                     <td className="dashboard-table-actions-cell">
-                      <div className="dashboard-table-actions">
-                        <button type="button" className="menu-item dashboard-action-status" onClick={() => toggleStatus(row)}>
-                          Mark as {row.status === 'completed' ? 'Ongoing' : 'Completed'}
-                        </button>
-                        <button type="button" className="menu-item dashboard-action-edit" onClick={() => startEditProject(row)}>
-                          Edit
-                        </button>
-                        <button type="button" className="menu-item dashboard-action-delete" onClick={() => deleteProject(row)}>
-                          Delete
-                        </button>
-                      </div>
+                      {canManage ? (
+                        <div className="dashboard-table-actions">
+                          <button type="button" className="menu-item dashboard-action-status" onClick={() => toggleStatus(row)}>
+                            Mark as {row.status === 'completed' ? 'Ongoing' : 'Completed'}
+                          </button>
+                          <button type="button" className="menu-item dashboard-action-edit" onClick={() => startEditProject(row)}>
+                            Edit
+                          </button>
+                          <button type="button" className="menu-item dashboard-action-delete" onClick={() => deleteProject(row)}>
+                            Delete
+                          </button>
+                        </div>
+                      ) : (
+                        <span className="dashboard-cell-muted">Read only</span>
+                      )}
                     </td>
                   </tr>
                 )
