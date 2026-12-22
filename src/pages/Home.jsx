@@ -42,6 +42,47 @@ const HERO_CAPABILITIES = [
   { id: 'mobile', label: 'Web & Mobile', icon: Smartphone },
 ]
 
+const HERO_HEADLINE = 'We build custom software and AI tools that businesses actually use.'
+
+const HERO_HEADLINE_WORDS = [
+  { text: 'We' },
+  { text: 'build' },
+  { text: 'custom' },
+  { text: 'software' },
+  { text: 'and' },
+  { text: 'AI' },
+  { text: 'tools' },
+  { text: 'that' },
+  { text: 'businesses' },
+  { text: 'actually', accent: true },
+  { text: 'use.' },
+]
+
+const HERO_FLOAT_CARDS = [
+  { id: 'ai', label: 'AI Tools', className: 'hero-float-card--ai' },
+  { id: 'saas', label: 'SaaS Platforms', className: 'hero-float-card--saas' },
+  { id: 'mvp', label: 'MVPs', className: 'hero-float-card--mvp' },
+]
+
+const heroEase = [0.22, 1, 0.36, 1]
+
+const heroContainerVariants = {
+  hidden: {},
+  visible: {
+    transition: { staggerChildren: 0.07, delayChildren: 0.04 },
+  },
+}
+
+const heroItemVariants = {
+  hidden: { opacity: 0, y: 18 },
+  visible: { opacity: 1, y: 0, transition: { duration: 0.46, ease: heroEase } },
+}
+
+const heroWordVariants = {
+  hidden: { opacity: 0, y: 16 },
+  visible: { opacity: 1, y: 0, transition: { duration: 0.4, ease: heroEase } },
+}
+
 const CASE_STUDIES = [
   {
     key: 'education-lms',
@@ -242,37 +283,57 @@ function getInsightExcerpt(post) {
   return truncateAtWord(text, 168)
 }
 
-function HeroWave() {
+function HeroWave({ reduceMotion }) {
   return (
-    <svg className="hero-wave" viewBox="0 0 900 620" aria-hidden="true">
-      <defs>
-        <linearGradient id="heroWaveFill" x1="0%" y1="0%" x2="100%" y2="80%">
-          <stop offset="0%" stopColor="#2563EB" stopOpacity="0.2" />
-          <stop offset="55%" stopColor="#7C3AED" stopOpacity="0.14" />
-          <stop offset="100%" stopColor="#7C3AED" stopOpacity="0.05" />
-        </linearGradient>
-        <radialGradient id="heroWaveFade" cx="70%" cy="16%" r="68%">
-          <stop offset="0%" stopColor="#ffffff" stopOpacity="1" />
-          <stop offset="48%" stopColor="#ffffff" stopOpacity="0.78" />
-          <stop offset="78%" stopColor="#ffffff" stopOpacity="0.22" />
-          <stop offset="100%" stopColor="#ffffff" stopOpacity="0" />
-        </radialGradient>
-        <mask id="heroWaveMask">
-          <rect width="900" height="620" fill="url(#heroWaveFade)" />
-        </mask>
-      </defs>
-      <g mask="url(#heroWaveMask)">
-        <path
-          d="M120 96 C 230 28, 350 136, 490 86 C 620 40, 730 122, 860 78 C 820 168, 740 214, 620 196 C 490 174, 390 246, 260 210 C 170 184, 120 164, 120 176 Z"
-          fill="url(#heroWaveFill)"
-        />
-        <path
-          d="M70 186 C 200 112, 320 226, 470 176 C 600 132, 720 222, 850 170 C 800 286, 690 332, 550 308 C 410 282, 300 352, 170 318 C 100 300, 70 268, 70 268 Z"
-          fill="url(#heroWaveFill)"
-          opacity="0.72"
-        />
-      </g>
-    </svg>
+    <div className={`hero-wave-field${reduceMotion ? ' is-static' : ''}`} aria-hidden="true">
+      <svg className="hero-wave hero-wave--one" viewBox="0 0 900 620">
+        <defs>
+          <linearGradient id="heroWaveFill" x1="0%" y1="0%" x2="100%" y2="80%">
+            <stop offset="0%" stopColor="#2563EB" stopOpacity="0.22" />
+            <stop offset="55%" stopColor="#7C3AED" stopOpacity="0.16" />
+            <stop offset="100%" stopColor="#7C3AED" stopOpacity="0.04" />
+          </linearGradient>
+          <radialGradient id="heroWaveFade" cx="70%" cy="16%" r="68%">
+            <stop offset="0%" stopColor="#ffffff" stopOpacity="1" />
+            <stop offset="48%" stopColor="#ffffff" stopOpacity="0.78" />
+            <stop offset="78%" stopColor="#ffffff" stopOpacity="0.22" />
+            <stop offset="100%" stopColor="#ffffff" stopOpacity="0" />
+          </radialGradient>
+          <mask id="heroWaveMask">
+            <rect width="900" height="620" fill="url(#heroWaveFade)" />
+          </mask>
+        </defs>
+        <g mask="url(#heroWaveMask)">
+          <path
+            d="M120 96 C 230 28, 350 136, 490 86 C 620 40, 730 122, 860 78 C 820 168, 740 214, 620 196 C 490 174, 390 246, 260 210 C 170 184, 120 164, 120 176 Z"
+            fill="url(#heroWaveFill)"
+          />
+        </g>
+      </svg>
+      <svg className="hero-wave hero-wave--two" viewBox="0 0 900 620">
+        <defs>
+          <linearGradient id="heroWaveFillSoft" x1="0%" y1="0%" x2="100%" y2="80%">
+            <stop offset="0%" stopColor="#7C3AED" stopOpacity="0.16" />
+            <stop offset="55%" stopColor="#2563EB" stopOpacity="0.12" />
+            <stop offset="100%" stopColor="#2563EB" stopOpacity="0.03" />
+          </linearGradient>
+          <radialGradient id="heroWaveFadeSoft" cx="62%" cy="28%" r="72%">
+            <stop offset="0%" stopColor="#ffffff" stopOpacity="1" />
+            <stop offset="52%" stopColor="#ffffff" stopOpacity="0.7" />
+            <stop offset="100%" stopColor="#ffffff" stopOpacity="0" />
+          </radialGradient>
+          <mask id="heroWaveMaskSoft">
+            <rect width="900" height="620" fill="url(#heroWaveFadeSoft)" />
+          </mask>
+        </defs>
+        <g mask="url(#heroWaveMaskSoft)">
+          <path
+            d="M70 186 C 200 112, 320 226, 470 176 C 600 132, 720 222, 850 170 C 800 286, 690 332, 550 308 C 410 282, 300 352, 170 318 C 100 300, 70 268, 70 268 Z"
+            fill="url(#heroWaveFillSoft)"
+          />
+        </g>
+      </svg>
+    </div>
   )
 }
 
@@ -388,6 +449,10 @@ function Home() {
   const [heroLoaded, setHeroLoaded] = useState(false)
   const [heroFailed, setHeroFailed] = useState(false)
   const heroImageRef = useRef(null)
+  const reduceMotion = useReducedMotion()
+  const sectionMotion = reduceMotion
+    ? { initial: false, animate: 'visible' }
+    : { initial: 'hidden', whileInView: 'visible', viewport: { once: true, amount: 0.2 } }
 
   useSeo({
     ...DEFAULT_SEO,
@@ -455,28 +520,52 @@ function Home() {
       <Navbar />
 
       <section className="hero-section">
-        <HeroWave />
+        <HeroWave reduceMotion={reduceMotion} />
         <div className="hero-inner">
           <div className="hero-layout">
-            <div className="hero-content">
-              <p className="hero-kicker">Premium Software Company</p>
-              <h1 className="hero-title">
-                We build custom software and AI tools that businesses{' '}
-                <span className="hero-title-accent">actually</span> use.
-              </h1>
-              <p className="hero-subtitle">
+            <motion.div
+              className="hero-content"
+              variants={heroContainerVariants}
+              initial={reduceMotion ? false : 'hidden'}
+              animate="visible"
+            >
+              <motion.p className="hero-kicker" variants={reduceMotion ? undefined : heroItemVariants}>
+                Premium Software Company
+              </motion.p>
+              <motion.h1
+                className="hero-title"
+                aria-label={HERO_HEADLINE}
+                variants={reduceMotion ? undefined : heroContainerVariants}
+              >
+                {HERO_HEADLINE_WORDS.map((word) => (
+                  <motion.span
+                    key={word.text}
+                    className={`hero-title-word${word.accent ? ' hero-title-accent' : ''}`}
+                    variants={reduceMotion ? undefined : heroWordVariants}
+                    aria-hidden="true"
+                  >
+                    {word.text}
+                    {' '}
+                  </motion.span>
+                ))}
+              </motion.h1>
+              <motion.p className="hero-subtitle" variants={reduceMotion ? undefined : heroItemVariants}>
                 Custom platforms, business systems, and AI-powered tools engineered for companies that need
                 software they can operate and scale.
-              </p>
-              <div className="hero-actions">
+              </motion.p>
+              <motion.div className="hero-actions" variants={reduceMotion ? undefined : heroItemVariants}>
                 <a href="#contact" className="hero-btn hero-btn-primary">
                   Discuss Your Project
                 </a>
                 <a href="#projects" className="hero-btn hero-btn-secondary">
                   View Case Studies
                 </a>
-              </div>
-              <ul className="hero-capabilities" aria-label="Core capabilities">
+              </motion.div>
+              <motion.ul
+                className="hero-capabilities"
+                aria-label="Core capabilities"
+                variants={reduceMotion ? undefined : heroItemVariants}
+              >
                 {HERO_CAPABILITIES.map((item) => {
                   const Icon = item.icon
                   return (
@@ -486,38 +575,56 @@ function Home() {
                     </li>
                   )
                 })}
-              </ul>
-            </div>
+              </motion.ul>
+            </motion.div>
 
-            <div className="hero-visual-wrap">
-              <div className="hero-browser">
-                <div className="hero-browser-chrome" aria-hidden="true">
-                  <span />
-                  <span />
-                  <span />
+            <motion.div
+              className="hero-visual-wrap"
+              initial={reduceMotion ? false : { opacity: 0, y: 22 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={reduceMotion ? { duration: 0 } : { duration: 0.55, delay: 0.28, ease: heroEase }}
+            >
+              <motion.div
+                className="hero-visual-float"
+                animate={reduceMotion ? undefined : { y: [0, -10, 0] }}
+                transition={
+                  reduceMotion ? undefined : { duration: 6.8, repeat: Infinity, ease: 'easeInOut' }
+                }
+              >
+                <div className="hero-browser">
+                  <div className="hero-browser-chrome" aria-hidden="true">
+                    <span />
+                    <span />
+                    <span />
+                  </div>
+                  <div className="hero-browser-stage">
+                    {!heroLoaded && !heroFailed ? <div className="media-placeholder" aria-hidden="true" /> : null}
+                    {!heroFailed ? (
+                      <img
+                        ref={heroImageRef}
+                        src="/projects/commerce-hub-hero.png"
+                        alt="Commerce Hub product dashboard"
+                        className={`hero-browser-img${heroLoaded ? ' is-loaded' : ''}`}
+                        width={1040}
+                        height={700}
+                        decoding="async"
+                        fetchPriority="high"
+                        loading="eager"
+                        onLoad={() => setHeroLoaded(true)}
+                        onError={() => setHeroFailed(true)}
+                      />
+                    ) : (
+                      <div className="hero-browser-fallback">Product preview unavailable</div>
+                    )}
+                  </div>
                 </div>
-                <div className="hero-browser-stage">
-                  {!heroLoaded && !heroFailed ? <div className="media-placeholder" aria-hidden="true" /> : null}
-                  {!heroFailed ? (
-                    <img
-                      ref={heroImageRef}
-                      src="/projects/commerce-hub-hero.png"
-                      alt="Commerce Hub product dashboard"
-                      className={`hero-browser-img${heroLoaded ? ' is-loaded' : ''}`}
-                      width={1040}
-                      height={700}
-                      decoding="async"
-                      fetchPriority="high"
-                      loading="eager"
-                      onLoad={() => setHeroLoaded(true)}
-                      onError={() => setHeroFailed(true)}
-                    />
-                  ) : (
-                    <div className="hero-browser-fallback">Product preview unavailable</div>
-                  )}
-                </div>
-              </div>
-            </div>
+              </motion.div>
+              {HERO_FLOAT_CARDS.map((card) => (
+                <span key={card.id} className={`hero-float-card ${card.className}${reduceMotion ? ' is-static' : ''}`}>
+                  {card.label}
+                </span>
+              ))}
+            </motion.div>
           </div>
         </div>
       </section>
@@ -526,9 +633,7 @@ function Home() {
         className="home-band"
         id="services"
         variants={sectionVariants}
-        initial="hidden"
-        whileInView="visible"
-        viewport={{ once: true, amount: 0.2 }}
+        {...sectionMotion}
       >
         <header className="home-section-head">
           <motion.p className="home-section-tag" variants={itemVariants}>
@@ -562,9 +667,9 @@ function Home() {
         className="home-band case-studies-section"
         id="projects"
         variants={sectionVariants}
-        initial="hidden"
-        whileInView="visible"
-        viewport={{ once: true, amount: 0.15 }}
+        {...(reduceMotion
+          ? { initial: false, animate: 'visible' }
+          : { initial: 'hidden', whileInView: 'visible', viewport: { once: true, amount: 0.15 } })}
       >
         <header className="home-section-head">
           <motion.p className="home-section-tag" variants={itemVariants}>
@@ -586,9 +691,7 @@ function Home() {
         className="home-band"
         id="process"
         variants={sectionVariants}
-        initial="hidden"
-        whileInView="visible"
-        viewport={{ once: true, amount: 0.2 }}
+        {...sectionMotion}
       >
         <header className="home-section-head">
           <motion.p className="home-section-tag" variants={itemVariants}>
