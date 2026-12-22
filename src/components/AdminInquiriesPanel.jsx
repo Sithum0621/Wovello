@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import supabase from '../supabaseClient'
 import { allowedInquiryStatuses, isAdminAgent, isAdminManager } from '../lib/adminRoles'
+import { inquirySourceLabel } from '../lib/inquirySources'
 import { downloadTextFile, toCsv } from '../lib/exportData'
 import { writeAuditLog } from '../lib/auditLog'
 
@@ -11,7 +12,7 @@ const INQUIRY_COLUMNS = [
   { label: 'Message', value: (row) => row.message },
   { label: 'Date', value: (row) => row.created_at },
   { label: 'Status', value: (row) => row.status || 'new' },
-  { label: 'Source', value: (row) => row.source || 'website' },
+  { label: 'Source', value: (row) => inquirySourceLabel(row.source) },
 ]
 
 function formatDate(dateValue) {
@@ -149,7 +150,7 @@ function AdminInquiriesPanel({
             message: row.message,
             date: row.created_at,
             status: row.status || 'new',
-            source: row.source || 'website',
+            source: inquirySourceLabel(row.source),
           })),
           null,
           2,
@@ -269,7 +270,7 @@ function AdminInquiriesPanel({
                       ))}
                     </select>
                   </td>
-                  <td>{submission.source || 'website'}</td>
+                  <td>{inquirySourceLabel(submission.source)}</td>
                   <td className="dashboard-table-actions-cell">
                     <button type="button" className="menu-item" onClick={() => openDraftEditor(submission)}>
                       Draft reply

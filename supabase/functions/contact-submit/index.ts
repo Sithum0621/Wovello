@@ -15,6 +15,16 @@ type ContactSubmitPayload = {
   email?: string
   subject?: string
   message?: string
+  source?: string
+}
+
+const ALLOWED_SOURCES = new Set(['website', 'facebook', 'instagram', 'email', 'other'])
+
+function normalizeSource(value: string | undefined) {
+  const source = String(value || '')
+    .trim()
+    .toLowerCase()
+  return ALLOWED_SOURCES.has(source) ? source : 'website'
 }
 
 const isEmail = (value: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)
@@ -76,7 +86,7 @@ Deno.serve(async (request) => {
         subject,
         message,
         status: 'new',
-        source: 'website',
+        source: normalizeSource(body.source),
       },
     ])
     if (insertError) {

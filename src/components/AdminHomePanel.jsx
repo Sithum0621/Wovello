@@ -1,14 +1,20 @@
 import { useEffect, useState } from 'react'
 import { motion, useReducedMotion } from 'framer-motion'
 import supabase from '../supabaseClient'
+import { INQUIRY_SOURCES, countInquiriesBySource, inquirySourceLabel } from '../lib/inquirySources'
 
 function formatDate(dateValue) {
-  if (!dateValue) return 'Not set'
+  if (!dateValue) return 'not set yet'
   return new Intl.DateTimeFormat('en-US', {
     year: 'numeric',
     month: 'short',
     day: '2-digit',
   }).format(new Date(dateValue))
+}
+
+function formatManualValue(value) {
+  if (value === null || value === undefined || value === '') return 'not set yet'
+  return String(value)
 }
 
 function countByStatus(rows, status) {
@@ -98,6 +104,7 @@ function AdminHomePanel({ submissions, inquiriesLoading, onOpenSection, canOpenS
     const created = row.created_at ? new Date(row.created_at).getTime() : 0
     return weekAgoMs > 0 && created >= weekAgoMs
   })
+  const sourceCounts = countInquiriesBySource(submissions)
 
   const cards = [
     {
@@ -109,6 +116,22 @@ function AdminHomePanel({ submissions, inquiriesLoading, onOpenSection, canOpenS
         : recentInquiries.length === 0
           ? 'No inquiries in the last 7 days.'
           : `${recentInquiries.length} in the last 7 days · new ${countByStatus(recentInquiries, 'new')} · read ${countByStatus(recentInquiries, 'read')} · drafted ${countByStatus(recentInquiries, 'drafted')} · replied ${countByStatus(recentInquiries, 'replied')} · won ${countByStatus(recentInquiries, 'won')} · lost ${countByStatus(recentInquiries, 'lost')}`,
+    },
+    {
+      key: 'sources',
+      title: 'Inquiry source',
+      section: 'submissions',
+      body: inquiriesLoading
+        ? 'Loading inquiry sources…'
+        : submissions.length === 0
+          ? 'no data yet'
+          : INQUIRY_SOURCES.map((source) => `${inquirySourceLabel(source)}: ${sourceCounts[source]}`).join(' · '),
+    },
+    {
+      key: 'traffic',
+      title: 'Traffic snapshot',
+      section: 'dashboard',
+      body: 'Placeholder. Vercel Analytics is collecting public page views, but the dashboard is not wired to read visitors or page views for the last 7 or 28 days. no data yet',
     },
     {
       key: 'projects',
@@ -132,9 +155,9 @@ function AdminHomePanel({ submissions, inquiriesLoading, onOpenSection, canOpenS
     },
     {
       key: 'health',
-      title: 'Site health',
+      title: 'Deploy status',
       section: 'dashboard',
-      body: 'Last deploy status is a placeholder and will be wired to Vercel later.',
+      body: 'Placeholder. Last deploy time and success or failure are not wired into the dashboard. no data yet',
     },
     {
       key: 'social',
@@ -142,7 +165,7 @@ function AdminHomePanel({ submissions, inquiriesLoading, onOpenSection, canOpenS
       section: canOpenSettings ? 'settings' : 'dashboard',
       body: loading
         ? 'Loading social snapshot…'
-        : `Manual fields. Facebook followers: ${settings?.facebook_followers ?? 'not set'} · last post ${formatDate(settings?.facebook_last_post_date)}. Instagram followers: ${settings?.instagram_followers ?? 'not set'} · last post ${formatDate(settings?.instagram_last_post_date)}.`,
+        : `${canOpenSettings ? 'Manual fields. Owner can edit these in Settings.' : 'Read-only manual fields.'} Facebook followers: ${formatManualValue(settings?.facebook_followers)} · last post ${formatDate(settings?.facebook_last_post_date)}. Instagram followers: ${formatManualValue(settings?.instagram_followers)} · last post ${formatDate(settings?.instagram_last_post_date)}.`,
     },
     {
       key: 'approvals',
