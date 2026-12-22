@@ -179,7 +179,9 @@ with check (public.is_admin_owner());
 -- projects policies
 -- ---------------------------------------------------------------------------
 drop policy if exists "Public can view projects" on public.projects;
+drop policy if exists "Public read projects" on public.projects;
 drop policy if exists "Authenticated can manage projects" on public.projects;
+drop policy if exists "Allow Admin CRUD on projects" on public.projects;
 drop policy if exists "Public can view published projects" on public.projects;
 drop policy if exists "Staff can view all projects" on public.projects;
 drop policy if exists "Managers can insert projects" on public.projects;
@@ -215,7 +217,9 @@ using (public.is_admin_manager());
 -- project_categories policies
 -- ---------------------------------------------------------------------------
 drop policy if exists "Public can view project_categories" on public.project_categories;
+drop policy if exists "Public read categories" on public.project_categories;
 drop policy if exists "Authenticated can manage project_categories" on public.project_categories;
+drop policy if exists "Allow Admin All Access" on public.project_categories;
 drop policy if exists "Managers can insert project_categories" on public.project_categories;
 drop policy if exists "Managers can update project_categories" on public.project_categories;
 drop policy if exists "Managers can delete project_categories" on public.project_categories;
@@ -375,6 +379,7 @@ with check (
 drop policy if exists "Authenticated can upload project images" on storage.objects;
 drop policy if exists "Authenticated can update project images" on storage.objects;
 drop policy if exists "Authenticated can delete project images" on storage.objects;
+drop policy if exists "Authenticated manage project-images" on storage.objects;
 drop policy if exists "Managers can upload project images" on storage.objects;
 drop policy if exists "Managers can update project images" on storage.objects;
 drop policy if exists "Managers can delete project images" on storage.objects;
